@@ -5,7 +5,7 @@
   "description": "eStudent Next.js App Router frontend for Enda Eyesus Gibi Gubae",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "pnpm --filter @estudent/contracts build && next build",
     "start": "next start",
     "lint": "eslint src/",
     "typecheck": "tsc -p tsconfig.json --noEmit",
