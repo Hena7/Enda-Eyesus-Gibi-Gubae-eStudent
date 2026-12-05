@@ -40,10 +40,25 @@ interface MemStudent {
   userId: string;
   studentCode: string;
   firstNameEn: string;
+  middleNameEn: string | null;
   lastNameEn: string;
   firstNameAm: string;
+  middleNameAm: string | null;
   lastNameAm: string;
+  gender: 'MALE' | 'FEMALE';
+  dateOfBirth: Date | null;
+  phone: string | null;
+  email: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  admissionDate: Date;
   enrollmentStatus: string;
+  currentProgramId: string | null;
+  currentAcademicLevelId: string | null;
+  currentClassGroupId: string | null;
+  isArchived: boolean;
+  createdAt: Date;
+  user: { status: UserStatus };
   currentProgram: { id: string; code: string; nameEn: string; nameAm: string } | null;
   currentAcademicLevel: { id: string; code: string; nameEn: string; nameAm: string } | null;
   currentClassGroup: { id: string; code: string; nameEn: string; nameAm: string } | null;
@@ -827,10 +842,25 @@ describe('Phase 3 Authentication, RBAC & Ownership (e2e)', () => {
         userId: studentAUserId,
         studentCode: 'STU-001',
         firstNameEn: 'Student',
+        middleNameEn: null,
         lastNameEn: 'One',
         firstNameAm: 'ተማሪ',
+        middleNameAm: null,
         lastNameAm: 'አንድ',
+        gender: 'MALE',
+        dateOfBirth: null,
+        phone: '+251900000201',
+        email: null,
+        emergencyContactName: null,
+        emergencyContactPhone: null,
+        admissionDate: new Date(),
         enrollmentStatus: 'ACTIVE',
+        currentProgramId: null,
+        currentAcademicLevelId: null,
+        currentClassGroupId: null,
+        isArchived: false,
+        createdAt: new Date(),
+        user: { status: UserStatus.ACTIVE },
         currentProgram: null,
         currentAcademicLevel: null,
         currentClassGroup: null,
@@ -840,10 +870,25 @@ describe('Phase 3 Authentication, RBAC & Ownership (e2e)', () => {
         userId: studentBUserId,
         studentCode: 'STU-002',
         firstNameEn: 'Student',
+        middleNameEn: null,
         lastNameEn: 'Two',
         firstNameAm: 'ተማሪ',
+        middleNameAm: null,
         lastNameAm: 'ሁለት',
+        gender: 'FEMALE',
+        dateOfBirth: null,
+        phone: '+251900000202',
+        email: null,
+        emergencyContactName: null,
+        emergencyContactPhone: null,
+        admissionDate: new Date(),
         enrollmentStatus: 'ACTIVE',
+        currentProgramId: null,
+        currentAcademicLevelId: null,
+        currentClassGroupId: null,
+        isArchived: false,
+        createdAt: new Date(),
+        user: { status: UserStatus.ACTIVE },
         currentProgram: null,
         currentAcademicLevel: null,
         currentClassGroup: null,

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'eStudent — Enda Eyesus Gibi Gubae',
+  title: 'እንዳ ኢየሱስ ግቢ ጉባኤ eStudent',
   description: 'Academic course management system for Enda Eyesus Gibi Gubae',
 };
 

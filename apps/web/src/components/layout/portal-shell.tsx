@@ -77,8 +77,8 @@ export function PortalShell({
                 eS
               </div>
               <div>
-                <p className="text-xs text-[#59564F]">{t('app.institution')}</p>
-                <p className="text-sm font-semibold text-[#702C36]">{portalTitle}</p>
+                <p className="text-sm font-semibold text-[#702C36]">{t('app.brandName')}</p>
+                <p className="text-xs text-[#59564F]">{portalTitle}</p>
               </div>
             </div>
           </div>

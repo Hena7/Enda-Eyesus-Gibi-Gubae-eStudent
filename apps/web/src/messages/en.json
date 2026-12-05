@@ -1,9 +1,10 @@
 {
   "app": {
+    "brandName": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent",
     "institution": "Enda Eyesus Gibi Gubae",
-    "name": "eStudent — Regular Curriculum Portal",
+    "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — Regular Curriculum Portal",
     "tagline": "Unified academic portal for courses, attendance, assessments, and verified results.",
-    "phaseBadge": "Phase 3 — Authentication & Authorization"
+    "phaseBadge": "Phase 4 — Super Admin Academic Management"
   },
   "nav": {
     "switchLanguage": "አማርኛ",
@@ -13,6 +14,10 @@
     "signOut": "Sign Out",
     "home": "Overview",
     "users": "Users & Access",
+    "students": "Students",
+    "teachers": "Teachers",
+    "academics": "Academic Structure",
+    "delivery": "Offerings & Enrollments",
     "auditLogs": "Audit Logs",
     "courses": "My Courses",
     "profile": "My Profile",
@@ -29,14 +34,14 @@
     "heading": "Role Portals",
     "subtitle": "Sign in to your role portal or activate an admin-provisioned account.",
     "adminTitle": "Super Admin",
-    "adminDesc": "Manage users, academic structures, students, teachers, grading policies, and result publication.",
+    "adminDesc": "Manage users, academic structures, students, teachers, offerings, and enrollments.",
     "teacherTitle": "Teacher",
     "teacherDesc": "Manage assigned courses, session attendance, assessments, marks, and submissions.",
     "studentTitle": "Student",
     "studentDesc": "Access enrolled courses, attendance summaries, and officially published results."
   },
   "auth": {
-    "loginTitle": "Sign in to eStudent",
+    "loginTitle": "Sign in to እንዳ ኢየሱስ ግቢ ጉባኤ eStudent",
     "loginSubtitle": "Enter your phone number, email, or username and password.",
     "identifierLabel": "Phone / Email / Username",
     "passwordLabel": "Password",
@@ -90,7 +95,33 @@
     "actions": "Actions",
     "auditTitle": "Security & Academic Audit Logs",
     "noUsers": "No user accounts found.",
-    "noAuditLogs": "No audit entries recorded yet."
+    "noAuditLogs": "No audit entries recorded yet.",
+    "studentsTitle": "Student Directory & Registration",
+    "registerStudent": "Register Student",
+    "bulkImport": "Bulk CSV / Excel Import",
+    "promote": "Promote",
+    "history": "Academic History",
+    "teachersTitle": "Teacher Directory",
+    "registerTeacher": "Register Teacher",
+    "academicsTitle": "Configurable Academic Structures",
+    "departments": "Departments",
+    "programs": "Programs",
+    "academicYears": "Academic Years",
+    "semesters": "Semesters",
+    "academicLevels": "Academic Levels",
+    "classGroups": "Class Groups",
+    "courses": "Courses",
+    "deliveryTitle": "Course Offerings, Teacher Assignments & Enrollments",
+    "offerings": "Course Offerings",
+    "assignments": "Teacher Assignments",
+    "enrollments": "Student Enrollments",
+    "archive": "Archive",
+    "setCurrent": "Set Current",
+    "confirmArchiveTitle": "Archive Record?",
+    "confirmArchiveDesc": "Historical academic records referencing this entry will remain preserved. Continue?",
+    "confirmDeactivateTitle": "Deactivate Account?",
+    "confirmDeactivateDesc": "All active login sessions for this user will be revoked immediately.",
+    "confirmAction": "Confirm"
   },
   "teacher": {
     "title": "My Assigned Course Offerings",
@@ -110,12 +141,14 @@
   "common": {
     "loading": "Loading...",
     "close": "Close",
+    "cancel": "Cancel",
     "copy": "Copy",
     "copied": "Copied",
     "save": "Save",
     "searchPlaceholder": "Search...",
     "errorGeneric": "Something went wrong. Please try again.",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "empty": "No records found."
   }
 }

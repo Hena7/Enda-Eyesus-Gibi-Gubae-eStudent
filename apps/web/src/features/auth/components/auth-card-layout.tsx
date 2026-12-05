@@ -31,8 +31,7 @@ export function AuthCardLayout({
               eS
             </div>
             <div>
-              <p className="text-xs text-[#59564F]">{t('app.institution')}</p>
-              <p className="text-sm font-semibold text-[#702C36]">eStudent</p>
+              <p className="text-sm font-semibold text-[#702C36]">{t('app.brandName')}</p>
             </div>
           </Link>
 

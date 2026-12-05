@@ -5,13 +5,16 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { type EnvConfig, validateEnv } from './config/env.validation';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
+import { AcademicsModule } from './modules/academics/academics.module';
 import { AccessControlModule } from './modules/access-control/access-control.module';
 import { JwtAuthGuard } from './modules/access-control/jwt-auth.guard';
 import { PermissionsGuard } from './modules/access-control/permissions.guard';
 import { RolesGuard } from './modules/access-control/roles.guard';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CourseDeliveryModule } from './modules/course-delivery/course-delivery.module';
 import { HealthModule } from './modules/health/health.module';
+import { PeopleModule } from './modules/people/people.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StudentAccessModule } from './modules/student-access/student-access.module';
 import { TeacherAccessModule } from './modules/teacher-access/teacher-access.module';
@@ -40,6 +43,9 @@ import { UsersModule } from './modules/users/users.module';
     SettingsModule,
     AuthModule,
     UsersModule,
+    AcademicsModule,
+    CourseDeliveryModule,
+    PeopleModule,
     TeacherAccessModule,
     StudentAccessModule,
     HealthModule,

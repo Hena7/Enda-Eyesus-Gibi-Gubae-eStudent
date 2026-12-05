@@ -1,9 +1,10 @@
 {
   "app": {
+    "brandName": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent",
     "institution": "እንዳ ኢየሱስ ግቢ ጉባኤ",
-    "name": "eStudent — መደበኛ ሥርዓተ ትምህርት",
+    "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — መደበኛ ሥርዓተ ትምህርት",
     "tagline": "ለመደበኛ የትምህርት አስተዳደር፣ ክትትል፣ ምዘና እና የውጤት አገልግሎት የተዘጋጀ ፖርታል።",
-    "phaseBadge": "ምዕራፍ 3 — ማረጋገጫ እና የፍቃድ ቁጥጥር"
+    "phaseBadge": "ምዕራፍ 4 — የአስተዳዳሪ አካዳሚክ አስተዳደር"
   },
   "nav": {
     "switchLanguage": "English",
@@ -13,6 +14,10 @@
     "signOut": "ውጣ",
     "home": "መነሻ",
     "users": "ተጠቃሚዎች",
+    "students": "ተማሪዎች",
+    "teachers": "መምህራን",
+    "academics": "የትምህርት መዋቅር",
+    "delivery": "ኮርስ እና ምዝገባ",
     "auditLogs": "የኦዲት መዝገብ",
     "courses": "ኮርሶቼ",
     "profile": "መገለጫዬ",
@@ -29,14 +34,14 @@
     "heading": "የተጠቃሚ መግቢያ ክፍሎች",
     "subtitle": "ወደ መለያዎ ለመግባት ከታች ይምረጡ ወይም አዲስ መለያ ያግብሩ።",
     "adminTitle": "ዋና አስተዳዳሪ",
-    "adminDesc": "ተጠቃሚዎችን፣ የትምህርት ዘመናትን፣ ኮርሶችን፣ ተማሪዎችን እና የውጤት ህትመትን ያስተዳድሩ።",
+    "adminDesc": "ተጠቃሚዎችን፣ የትምህርት ዘመናትን፣ ኮርሶችን፣ ተማሪዎችን፣ መምህራንን እና ምዝገባዎችን ያስተዳድሩ።",
     "teacherTitle": "መምህር",
     "teacherDesc": "የተመደቡ ኮርሶችን፣ የተማሪዎች ክትትልን፣ ምዘናዎችን እና ውጤቶችን ያስገቡ።",
     "studentTitle": "ተማሪ",
     "studentDesc": "የተመዘገቡ ኮርሶችን፣ የክትትል ማጠቃለያን እና የጸደቁ ውጤቶችን ይመልከቱ።"
   },
   "auth": {
-    "loginTitle": "ወደ eStudent ይግቡ",
+    "loginTitle": "ወደ እንዳ ኢየሱስ ግቢ ጉባኤ eStudent ይግቡ",
     "loginSubtitle": "ስልክ ቁጥር፣ ኢሜይል ወይም የተጠቃሚ ስም እና የይለፍ ቃልዎን ያስገቡ።",
     "identifierLabel": "ስልክ ቁጥር / ኢሜይል / የተጠቃሚ ስም",
     "passwordLabel": "የይለፍ ቃል",
@@ -90,7 +95,33 @@
     "actions": "እርምጃዎች",
     "auditTitle": "የስርዓት ኦዲት መዝገብ",
     "noUsers": "ምንም ተጠቃሚ አልተገኘም።",
-    "noAuditLogs": "ምንም የኦዲት መዝገብ የለም።"
+    "noAuditLogs": "ምንም የኦዲት መዝገብ የለም።",
+    "studentsTitle": "የተማሪዎች አስተዳደር",
+    "registerStudent": "ተማሪ መዝግብ",
+    "bulkImport": "በCSV/Excel በጅምላ አስገባ",
+    "promote": "ደረጃ አሳድግ",
+    "history": "የትምህርት ታሪክ",
+    "teachersTitle": "የመምህራን አስተዳደር",
+    "registerTeacher": "መምህር መዝግብ",
+    "academicsTitle": "ሊቀየሩ የሚችሉ የትምህርት መዋቅሮች",
+    "departments": "ክፍሎች (Departments)",
+    "programs": "መርሐግብሮች (Programs)",
+    "academicYears": "የትምህርት ዘመናት",
+    "semesters": "መንፈቀ ዓመታት",
+    "academicLevels": "የትምህርት ደረጃዎች",
+    "classGroups": "የመማሪያ ምድቦች",
+    "courses": "ኮርሶች",
+    "deliveryTitle": "የኮርስ አቅርቦት፣ የመምህር ምደባ እና ምዝገባ",
+    "offerings": "የኮርስ ክፍሎች",
+    "assignments": "የመምህር ምደባ",
+    "enrollments": "የተማሪ ምዝገባ",
+    "archive": "አርካይቭ አድርግ",
+    "setCurrent": "የአሁኑ አድርግ",
+    "confirmArchiveTitle": "ማርካይቭ ይፈልጋሉ?",
+    "confirmArchiveDesc": "ታሪካዊ የትምህርት መረጃዎች ተጠብቀው መዝገቡ ይቆማል። እርግጠኛ ነዎት?",
+    "confirmDeactivateTitle": "መለያውን ማቦዘን ይፈልጋሉ?",
+    "confirmDeactivateDesc": "የተጠቃሚው ንቁ ክፍለ-ጊዜዎች ወዲያውኑ ይቋረጣሉ።",
+    "confirmAction": "አረጋግጥ"
   },
   "teacher": {
     "title": "የተመደቡ ኮርሶች",
@@ -110,12 +141,14 @@
   "common": {
     "loading": "በመጫን ላይ...",
     "close": "ዝጋ",
+    "cancel": "ሰርዝ",
     "copy": "ቅዳ",
     "copied": "ተቀድቷል",
     "save": "አስቀምጥ",
     "searchPlaceholder": "ፈልግ...",
     "errorGeneric": "ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
     "prev": "ቀዳሚ",
-    "next": "ቀጣይ"
+    "next": "ቀጣይ",
+    "empty": "ምንም መዝገብ የለም።"
   }
 }

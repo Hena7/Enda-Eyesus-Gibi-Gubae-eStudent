@@ -6,8 +6,6 @@ import {
   Injectable,
   Module,
   NotFoundException,
-  Param,
-  ParseUUIDPipe,
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -122,13 +120,6 @@ export class StudentAccessController {
     @Query() query: PaginationQueryDto,
   ): Promise<PaginatedResponse<StudentEnrolledCourseDto>> {
     return this.studentAccessService.getMyCourses(user, query);
-  }
-
-  @Roles('SUPER_ADMIN', 'STUDENT')
-  @Get('students/:id')
-  @ApiOperation({ summary: 'Get student profile (Super Admin or owning Student only)' })
-  getStudentById(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.studentAccessService.getStudentById(user, id);
   }
 }
 

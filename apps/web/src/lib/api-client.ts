@@ -91,7 +91,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     'X-Requested-With': 'XMLHttpRequest',
   };
 
-  if (body !== undefined) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
   if (!skipAuth && inMemoryAccessToken) {
@@ -103,7 +104,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     credentials: 'include',
     cache: 'no-store',
     headers,
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    ...(body !== undefined ? { body: isFormData ? body : JSON.stringify(body) } : {}),
   });
 
   if (response.status === 401 && !skipAuth && retryOn401) {

@@ -4,8 +4,8 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'eStudent — Enda Eyesus Gibi Gubae',
-    short_name: 'eStudent',
+    name: 'እንዳ ኢየሱስ ግቢ ጉባኤ eStudent',
+    short_name: 'እንዳ ኢየሱስ eStudent',
     description: 'Academic Course Management System for Enda Eyesus Gibi Gubae',
     start_url: '/am/',
     display: 'standalone',

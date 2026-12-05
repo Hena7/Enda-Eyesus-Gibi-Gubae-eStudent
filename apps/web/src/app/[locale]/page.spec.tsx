@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { AuthCardLayout } from '@/features/auth/components/auth-card-layout';
 import { PasswordInput } from '@/features/auth/components/password-input';
 import amMessages from '@/messages/am.json';
 import enMessages from '@/messages/en.json';
@@ -17,6 +19,38 @@ describe('Foundation localization & auth UI primitives', () => {
     }
     expect(amMessages.app.institution).toContain('እንዳ ኢየሱስ');
     expect(enMessages.app.institution).toContain('Enda Eyesus');
+    expect(amMessages.app.brandName).toBe('እንዳ ኢየሱስ ግቢ ጉባኤ eStudent');
+    expect(enMessages.app.brandName).toBe('እንዳ ኢየሱስ ግቢ ጉባኤ eStudent');
+    expect(amMessages.app.name).toContain('እንዳ ኢየሱስ ግቢ ጉባኤ eStudent');
+    expect(enMessages.app.name).toContain('እንዳ ኢየሱስ ግቢ ጉባኤ eStudent');
+  });
+
+  it('renders official institutional branding and accessible ConfirmDialog actions', () => {
+    const onConfirm = jest.fn();
+    const onCancel = jest.fn();
+
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AuthCardLayout title={enMessages.auth.loginTitle} subtitle={enMessages.auth.loginSubtitle}>
+          <ConfirmDialog
+            open
+            title={enMessages.admin.confirmArchiveTitle}
+            description={enMessages.admin.confirmArchiveDesc}
+            onConfirm={onConfirm}
+            onCancel={onCancel}
+          />
+        </AuthCardLayout>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('እንዳ ኢየሱስ ግቢ ጉባኤ eStudent')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: enMessages.common.cancel }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: enMessages.admin.confirmAction }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it('renders UI Button, Card, and accessible PasswordInput visibility toggle', () => {

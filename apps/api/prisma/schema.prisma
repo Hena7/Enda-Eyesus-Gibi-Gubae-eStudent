@@ -578,3 +578,12 @@ model SystemSetting {
   @@index([category])
   @@map("system_settings")
 }
+
+model SequenceCounter {
+  id           String   @id @default(uuid()) @db.Uuid
+  scope        String   @unique @db.VarChar(80)
+  currentValue Int      @default(0) @map("current_value")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("sequence_counters")
+}

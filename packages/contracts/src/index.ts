@@ -14,6 +14,58 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export const ENROLLMENT_STATUSES = ['ENROLLED', 'DROPPED', 'COMPLETED', 'WITHDRAWN'] as const;
 export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
 
+export const GENDERS = ['MALE', 'FEMALE'] as const;
+export type Gender = (typeof GENDERS)[number];
+
+export const STUDENT_ENROLLMENT_STATUSES = [
+  'ACTIVE',
+  'ON_LEAVE',
+  'GRADUATED',
+  'WITHDRAWN',
+  'SUSPENDED',
+  'ARCHIVED',
+] as const;
+export type StudentEnrollmentStatus = (typeof STUDENT_ENROLLMENT_STATUSES)[number];
+
+export const TEACHER_EMPLOYMENT_STATUSES = ['ACTIVE', 'ON_LEAVE', 'INACTIVE', 'ARCHIVED'] as const;
+export type TeacherEmploymentStatus = (typeof TEACHER_EMPLOYMENT_STATUSES)[number];
+
+export const ACADEMIC_YEAR_STATUSES = ['PLANNED', 'ACTIVE', 'CLOSED', 'ARCHIVED'] as const;
+export type AcademicYearStatus = (typeof ACADEMIC_YEAR_STATUSES)[number];
+
+export const SEMESTER_STATUSES = [
+  'PLANNED',
+  'ACTIVE',
+  'GRADING_OPEN',
+  'CLOSED',
+  'ARCHIVED',
+] as const;
+export type SemesterStatus = (typeof SEMESTER_STATUSES)[number];
+
+export const COURSE_OFFERING_STATUSES = ['PLANNED', 'ACTIVE', 'COMPLETED', 'ARCHIVED'] as const;
+export type CourseOfferingStatus = (typeof COURSE_OFFERING_STATUSES)[number];
+
+export const TEACHER_ASSIGNMENT_ROLES = ['PRIMARY', 'CO_TEACHER'] as const;
+export type TeacherAssignmentRole = (typeof TEACHER_ASSIGNMENT_ROLES)[number];
+
+export const ACADEMIC_HISTORY_ACTIONS = [
+  'ADMITTED',
+  'PROMOTED',
+  'REPEATED',
+  'TRANSFERRED',
+  'GRADUATED',
+  'WITHDRAWN',
+] as const;
+export type AcademicHistoryAction = (typeof ACADEMIC_HISTORY_ACTIONS)[number];
+
+export const ACADEMIC_HISTORY_STATUSES = [
+  'IN_PROGRESS',
+  'COMPLETED',
+  'PROMOTED',
+  'RETAINED',
+] as const;
+export type AcademicHistoryStatus = (typeof ACADEMIC_HISTORY_STATUSES)[number];
+
 /** System setting categories configurable by Super Admin. */
 export const SYSTEM_SETTING_CATEGORIES = [
   'INSTITUTION',
@@ -157,7 +209,7 @@ export interface TeacherCourseOfferingDto {
   classGroupNameEn: string;
   classGroupNameAm: string;
   sectionCode: string;
-  assignmentRole: 'PRIMARY' | 'CO_TEACHER';
+  assignmentRole: TeacherAssignmentRole;
   enrolledCount: number;
 }
 
@@ -184,4 +236,290 @@ export interface StudentEnrolledCourseDto {
   semesterNameAm: string;
   sectionCode: string;
   status: EnrollmentStatus;
+}
+
+// ============================================================
+// Phase 4 — Super Admin Academic Structure & People Contracts
+// ============================================================
+
+export interface DepartmentDto {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  description: string | null;
+  isActive: boolean;
+  isArchived: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+}
+
+export interface ProgramDto {
+  id: string;
+  departmentId: string;
+  departmentNameEn: string;
+  departmentNameAm: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  durationYears: number | null;
+  description: string | null;
+  isActive: boolean;
+  isArchived: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+}
+
+export interface AcademicYearDto {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+  status: AcademicYearStatus;
+  createdAt: string;
+}
+
+export interface SemesterDto {
+  id: string;
+  academicYearId: string;
+  academicYearNameEn: string;
+  academicYearNameAm: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  sequenceOrder: number;
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+  status: SemesterStatus;
+  createdAt: string;
+}
+
+export interface AcademicLevelDto {
+  id: string;
+  programId: string;
+  programNameEn: string;
+  programNameAm: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  sequenceOrder: number;
+  isActive: boolean;
+  isArchived: boolean;
+  createdAt: string;
+}
+
+export interface ClassGroupDto {
+  id: string;
+  academicYearId: string;
+  academicYearNameEn: string;
+  academicYearNameAm: string;
+  programId: string;
+  programNameEn: string;
+  programNameAm: string;
+  academicLevelId: string;
+  academicLevelNameEn: string;
+  academicLevelNameAm: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  capacity: number | null;
+  isActive: boolean;
+  isArchived: boolean;
+  createdAt: string;
+}
+
+export interface CourseDto {
+  id: string;
+  departmentId: string | null;
+  departmentNameEn: string | null;
+  departmentNameAm: string | null;
+  programId: string | null;
+  programNameEn: string | null;
+  programNameAm: string | null;
+  code: string;
+  titleEn: string;
+  titleAm: string;
+  creditHours: string | null;
+  descriptionEn: string | null;
+  descriptionAm: string | null;
+  isActive: boolean;
+  isArchived: boolean;
+  createdAt: string;
+}
+
+export interface CourseOfferingDto {
+  id: string;
+  courseId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  semesterId: string;
+  semesterNameEn: string;
+  semesterNameAm: string;
+  classGroupId: string;
+  classGroupNameEn: string;
+  classGroupNameAm: string;
+  sectionCode: string;
+  maxCapacity: number | null;
+  status: CourseOfferingStatus;
+  enrolledCount: number;
+  assignedTeachersCount: number;
+  createdAt: string;
+}
+
+export interface TeacherAssignmentDto {
+  id: string;
+  teacherId: string;
+  teacherCode: string;
+  teacherNameEn: string;
+  teacherNameAm: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  semesterNameEn: string;
+  semesterNameAm: string;
+  sectionCode: string;
+  assignmentRole: TeacherAssignmentRole;
+  isActive: boolean;
+  assignedAt: string;
+  unassignedAt: string | null;
+}
+
+export interface EnrollmentDto {
+  id: string;
+  studentId: string;
+  studentCode: string;
+  studentNameEn: string;
+  studentNameAm: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  semesterNameEn: string;
+  semesterNameAm: string;
+  sectionCode: string;
+  status: EnrollmentStatus;
+  enrolledAt: string;
+  droppedAt: string | null;
+}
+
+export interface TeacherDetailDto {
+  id: string;
+  userId: string;
+  userStatus: UserStatus;
+  teacherCode: string;
+  titleEn: string | null;
+  titleAm: string | null;
+  firstNameEn: string;
+  middleNameEn: string | null;
+  lastNameEn: string;
+  firstNameAm: string;
+  middleNameAm: string | null;
+  lastNameAm: string;
+  departmentId: string | null;
+  departmentNameEn: string | null;
+  departmentNameAm: string | null;
+  specialization: string | null;
+  phone: string | null;
+  email: string | null;
+  hireDate: string | null;
+  employmentStatus: TeacherEmploymentStatus;
+  isArchived: boolean;
+  createdAt: string;
+}
+
+export interface CreateTeacherWithActivationResponse {
+  teacher: TeacherDetailDto;
+  activationCode: string;
+  expiresAt: string;
+}
+
+export interface StudentDetailDto {
+  id: string;
+  userId: string;
+  userStatus: UserStatus;
+  studentCode: string;
+  firstNameEn: string;
+  middleNameEn: string | null;
+  lastNameEn: string;
+  firstNameAm: string;
+  middleNameAm: string | null;
+  lastNameAm: string;
+  gender: Gender;
+  dateOfBirth: string | null;
+  phone: string | null;
+  email: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  admissionDate: string;
+  enrollmentStatus: StudentEnrollmentStatus;
+  currentProgramId: string | null;
+  currentProgramNameEn: string | null;
+  currentProgramNameAm: string | null;
+  currentAcademicLevelId: string | null;
+  currentAcademicLevelNameEn: string | null;
+  currentAcademicLevelNameAm: string | null;
+  currentClassGroupId: string | null;
+  currentClassGroupNameEn: string | null;
+  currentClassGroupNameAm: string | null;
+  isArchived: boolean;
+  createdAt: string;
+}
+
+export interface CreateStudentWithActivationResponse {
+  student: StudentDetailDto;
+  activationCode: string;
+  expiresAt: string;
+}
+
+export interface StudentAcademicHistoryDto {
+  id: string;
+  studentId: string;
+  academicYearId: string;
+  academicYearNameEn: string;
+  academicYearNameAm: string;
+  semesterId: string | null;
+  semesterNameEn: string | null;
+  semesterNameAm: string | null;
+  programId: string;
+  programNameEn: string;
+  programNameAm: string;
+  academicLevelId: string;
+  academicLevelNameEn: string;
+  academicLevelNameAm: string;
+  classGroupId: string | null;
+  classGroupNameEn: string | null;
+  classGroupNameAm: string | null;
+  actionType: AcademicHistoryAction;
+  status: AcademicHistoryStatus;
+  effectiveDate: string;
+  remarks: string | null;
+  createdAt: string;
+}
+
+export interface BulkImportRowErrorDto {
+  rowNumber: number;
+  identifier: string;
+  message: string;
+}
+
+export interface BulkImportStudentCreatedDto {
+  rowNumber: number;
+  studentCode: string;
+  fullNameEn: string;
+  activationCode: string | null;
+}
+
+export interface BulkImportResultDto {
+  dryRun: boolean;
+  totalRows: number;
+  validRows: number;
+  createdCount: number;
+  errors: BulkImportRowErrorDto[];
+  createdStudents: BulkImportStudentCreatedDto[];
 }

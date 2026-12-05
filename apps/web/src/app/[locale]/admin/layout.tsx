@@ -1,6 +1,14 @@
 'use client';
 
-import { FileClock, Settings, Users } from 'lucide-react';
+import {
+  BookCopy,
+  FileClock,
+  GraduationCap,
+  Layers,
+  Settings,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -20,6 +28,26 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             href: `/${locale}/admin/`,
             label: t('nav.users'),
             icon: <Users className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/students/`,
+            label: t('nav.students'),
+            icon: <GraduationCap className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/teachers/`,
+            label: t('nav.teachers'),
+            icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/academics/`,
+            label: t('nav.academics'),
+            icon: <Layers className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/delivery/`,
+            label: t('nav.delivery'),
+            icon: <BookCopy className="h-4 w-4" aria-hidden="true" />,
           },
           {
             href: `/${locale}/admin/audit/`,

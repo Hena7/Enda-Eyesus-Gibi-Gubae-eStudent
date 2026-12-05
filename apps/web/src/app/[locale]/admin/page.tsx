@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ApiClientError, apiRequest } from '@/lib/api-client';
@@ -46,6 +47,7 @@ export default function AdminUsersPage() {
     value: string;
     expiresAt: string;
   } | null>(null);
+  const [confirmDeactivateUserId, setConfirmDeactivateUserId] = useState<string | null>(null);
 
   const usersQuery = useQuery({
     queryKey: ['admin', 'users', page, search],
@@ -311,7 +313,9 @@ export default function AdminUsersPage() {
                         {u.status === 'ACTIVE' ? (
                           <Button
                             variant="outline"
-                            onClick={() => statusMutation.mutate({ id: u.id, status: 'INACTIVE' })}
+                            onClick={() => {
+                              setConfirmDeactivateUserId(u.id);
+                            }}
                             className="min-h-9 px-2.5 py-1 text-xs"
                           >
                             <UserX className="h-3.5 w-3.5" aria-hidden="true" />
@@ -383,6 +387,28 @@ export default function AdminUsersPage() {
           </div>
         ) : null}
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(confirmDeactivateUserId)}
+        title={t('confirmDeactivateTitle')}
+        description={t('confirmDeactivateDesc')}
+        confirmLabel={t('confirmAction')}
+        isPending={statusMutation.isPending}
+        onCancel={() => {
+          setConfirmDeactivateUserId(null);
+        }}
+        onConfirm={() => {
+          if (!confirmDeactivateUserId) return;
+          statusMutation.mutate(
+            { id: confirmDeactivateUserId, status: 'INACTIVE' },
+            {
+              onSettled: () => {
+                setConfirmDeactivateUserId(null);
+              },
+            },
+          );
+        }}
+      />
     </div>
   );
 }
