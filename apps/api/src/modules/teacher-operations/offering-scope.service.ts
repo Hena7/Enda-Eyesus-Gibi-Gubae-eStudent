@@ -1,10 +1,11 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CourseOfferingStatus, type CourseOffering } from '@prisma/client';
+import { CourseOfferingStatus, SubmissionStatus, type CourseOffering } from '@prisma/client';
 
 import type { AuthenticatedUser } from '../../common/types/authenticated-user.type';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -29,7 +30,7 @@ export class OfferingScopeService {
   async verifyOfferingAccess(
     actor: AuthenticatedUser,
     offeringId: string,
-    options: { requireTeacherActorId?: boolean } = {},
+    options: { requireTeacherActorId?: boolean; requireMutableGrades?: boolean } = {},
   ): Promise<ScopedOfferingContext> {
     const offering = await this.prisma.courseOffering.findUnique({
       where: { id: offeringId },
@@ -63,6 +64,27 @@ export class OfferingScopeService {
 
       if (!assignment) {
         throw new ForbiddenException('You are not assigned to this course offering.');
+      }
+
+      if (options.requireMutableGrades) {
+        const blockingSubmission = await this.prisma.resultSubmission.findFirst({
+          where: {
+            courseOfferingId: offeringId,
+            status: {
+              in: [
+                SubmissionStatus.SUBMITTED,
+                SubmissionStatus.APPROVED,
+                SubmissionStatus.PUBLISHED,
+              ],
+            },
+          },
+          select: { id: true, status: true },
+        });
+        if (blockingSubmission) {
+          throw new ConflictException(
+            `Course offering records are locked because a submission is ${blockingSubmission.status}.`,
+          );
+        }
       }
 
       return { offering, actingTeacherId: actor.teacherProfile.id };

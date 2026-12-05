@@ -16,6 +16,7 @@ import { CourseDeliveryModule } from './modules/course-delivery/course-delivery.
 import { GradingModule } from './modules/grading/grading.module';
 import { HealthModule } from './modules/health/health.module';
 import { PeopleModule } from './modules/people/people.module';
+import { ResultsModule } from './modules/results/results.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StudentAccessModule } from './modules/student-access/student-access.module';
 import { TeacherAccessModule } from './modules/teacher-access/teacher-access.module';
@@ -51,6 +52,7 @@ import { UsersModule } from './modules/users/users.module';
     PeopleModule,
     TeacherAccessModule,
     TeacherOperationsModule,
+    ResultsModule,
     StudentAccessModule,
     HealthModule,
   ],

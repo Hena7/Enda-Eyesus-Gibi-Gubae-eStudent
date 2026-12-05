@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart3, BookOpen, ClipboardCheck, ClipboardList, Settings } from 'lucide-react';
+import { Award, BarChart3, BookOpen, ClipboardCheck, ClipboardList, Settings } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -35,6 +35,11 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             href: `/${locale}/teacher/reports/`,
             label: t('nav.reports'),
             icon: <BarChart3 className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/teacher/results/`,
+            label: t('nav.results'),
+            icon: <Award className="h-4 w-4" aria-hidden="true" />,
           },
           {
             href: `/${locale}/teacher/settings/`,

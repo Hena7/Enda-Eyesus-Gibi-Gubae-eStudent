@@ -149,6 +149,32 @@ enum MissingMarkRule {
   INCOMPLETE_FAIL
 }
 
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  REJECTED
+  APPROVED
+  PUBLISHED
+  SUPERSEDED
+}
+
+enum CourseResultStatus {
+  DRAFT
+  SUBMITTED
+  REJECTED
+  APPROVED
+  PUBLISHED
+}
+
+enum NotificationType {
+  RESULT_PUBLISHED
+  RESULT_SUBMITTED
+  RESULT_REJECTED
+  ANNOUNCEMENT
+  ACCOUNT_SECURITY
+  SYSTEM
+}
+
 model Role {
   id              String           @id @default(uuid()) @db.Uuid
   code            RoleCode         @unique
@@ -219,8 +245,13 @@ model User {
   updatedMarks          StudentAssessmentMark[]  @relation("MarksUpdatedBy")
   recordedAttendance    AttendanceRecord[]       @relation("AttendanceRecordedBy")
   updatedAttendance     AttendanceRecord[]       @relation("AttendanceUpdatedBy")
-  createdGradingPolicies GradingPolicy[]         @relation("GradingPolicyCreatedBy")
-  activatedPolicyVersions GradingPolicyVersion[] @relation("PolicyVersionActivatedBy")
+  createdGradingPolicies  GradingPolicy[]         @relation("GradingPolicyCreatedBy")
+  activatedPolicyVersions GradingPolicyVersion[]  @relation("PolicyVersionActivatedBy")
+  reviewedSubmissions     ResultSubmission[]      @relation("SubmissionReviewedBy")
+  publishedSubmissions    ResultSubmission[]      @relation("SubmissionPublishedBy")
+  requestedRevisions      ResultRevision[]        @relation("RevisionRequestedBy")
+  approvedRevisions       ResultRevision[]        @relation("RevisionApprovedBy")
+  notifications           Notification[]
 
   @@index([status, roleId])
   @@map("users")
@@ -423,9 +454,10 @@ model Teacher {
   updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz
   user               User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
   department         Department?             @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  teacherAssignments TeacherAssignment[]
-  createdAssessments Assessment[]
-  conductedSessions  AttendanceSession[]
+  teacherAssignments   TeacherAssignment[]
+  createdAssessments   Assessment[]
+  conductedSessions    AttendanceSession[]
+  submittedResults     ResultSubmission[] @relation("SubmissionSubmittedByTeacher")
 
   @@index([departmentId, employmentStatus])
   @@map("teachers")
@@ -502,6 +534,8 @@ model CourseOffering {
   enrollments        Enrollment[]
   assessments        Assessment[]
   attendanceSessions AttendanceSession[]
+  resultSubmissions  ResultSubmission[]
+  courseResults      CourseResult[]
 
   @@unique([courseId, semesterId, classGroupId, sectionCode])
   @@index([semesterId, status])
@@ -542,6 +576,9 @@ model Enrollment {
   enrolledBy        User?                   @relation("EnrolledByUser", fields: [enrolledById], references: [id], onDelete: Restrict)
   assessmentMarks   StudentAssessmentMark[]
   attendanceRecords AttendanceRecord[]
+  courseResult      CourseResult?
+  submissionItems   ResultSubmissionItem[]
+  resultRevisions   ResultRevision[]
 
   @@unique([studentId, courseOfferingId])
   @@unique([id, courseOfferingId])
@@ -808,6 +845,9 @@ model GradingPolicyVersion {
   assessmentWeights               AssessmentWeight[]
   gradeScales                     GradeScale[]
   courseOfferings                 CourseOffering[]
+  resultSubmissions               ResultSubmission[]
+  courseResults                   CourseResult[]
+  resultRevisions                 ResultRevision[]
 
   @@unique([policyId, version])
   @@map("grading_policy_versions")
@@ -842,4 +882,137 @@ model GradeScale {
 
   @@unique([policyVersionId, letterGrade])
   @@map("grade_scales")
+}
+
+model ResultSubmission {
+  id                     String                 @id @default(uuid()) @db.Uuid
+  courseOfferingId       String                 @map("course_offering_id") @db.Uuid
+  gradingPolicyVersionId String                 @map("grading_policy_version_id") @db.Uuid
+  submissionNumber       Int                    @map("submission_number")
+  status                 SubmissionStatus       @default(DRAFT)
+  submittedByTeacherId   String?                @map("submitted_by_teacher_id") @db.Uuid
+  submittedAt            DateTime?              @map("submitted_at") @db.Timestamptz
+  reviewedByAdminId      String?                @map("reviewed_by_admin_id") @db.Uuid
+  reviewedAt             DateTime?              @map("reviewed_at") @db.Timestamptz
+  rejectionReason        String?                @map("rejection_reason") @db.Text
+  approvedAt             DateTime?              @map("approved_at") @db.Timestamptz
+  publishedByAdminId     String?                @map("published_by_admin_id") @db.Uuid
+  publishedAt            DateTime?              @map("published_at") @db.Timestamptz
+  snapshotHash           String?                @map("snapshot_hash") @db.Char(64)
+  version                Int                    @default(1)
+  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz
+  courseOffering         CourseOffering         @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+  gradingPolicyVersion   GradingPolicyVersion   @relation(fields: [gradingPolicyVersionId], references: [id], onDelete: Restrict)
+  submittedByTeacher     Teacher?               @relation("SubmissionSubmittedByTeacher", fields: [submittedByTeacherId], references: [id], onDelete: Restrict)
+  reviewedByAdmin        User?                  @relation("SubmissionReviewedBy", fields: [reviewedByAdminId], references: [id], onDelete: Restrict)
+  publishedByAdmin       User?                  @relation("SubmissionPublishedBy", fields: [publishedByAdminId], references: [id], onDelete: Restrict)
+  items                  ResultSubmissionItem[]
+  courseResults          CourseResult[]
+
+  @@unique([courseOfferingId, submissionNumber])
+  @@index([status, submittedAt(sort: Desc)])
+  @@map("result_submissions")
+}
+
+model CourseResult {
+  id                        String                 @id @default(uuid()) @db.Uuid
+  enrollmentId              String                 @unique @map("enrollment_id") @db.Uuid
+  courseOfferingId          String                 @map("course_offering_id") @db.Uuid
+  gradingPolicyVersionId    String                 @map("grading_policy_version_id") @db.Uuid
+  latestSubmissionId        String?                @map("latest_submission_id") @db.Uuid
+  status                    CourseResultStatus     @default(DRAFT)
+  attendancePercentage      Decimal?               @map("attendance_percentage") @db.Decimal(5, 2)
+  attendanceScore           Decimal?               @map("attendance_score") @db.Decimal(6, 2)
+  weightedAssessmentScore   Decimal                @map("weighted_assessment_score") @db.Decimal(6, 2)
+  finalNumericScore         Decimal                @map("final_numeric_score") @db.Decimal(6, 2)
+  letterGrade               String                 @map("letter_grade") @db.VarChar(16)
+  gradePoints               Decimal?               @map("grade_points") @db.Decimal(4, 2)
+  isPassed                  Boolean                @map("is_passed")
+  calculationBreakdownJson  Json                   @map("calculation_breakdown_json") @db.JsonB
+  isLocked                  Boolean                @default(false) @map("is_locked")
+  publishedAt               DateTime?              @map("published_at") @db.Timestamptz
+  revisionNumber            Int                    @default(1) @map("revision_number")
+  version                   Int                    @default(1)
+  createdAt                 DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                 DateTime               @updatedAt @map("updated_at") @db.Timestamptz
+  enrollment                Enrollment             @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  courseOffering            CourseOffering         @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+  gradingPolicyVersion      GradingPolicyVersion   @relation(fields: [gradingPolicyVersionId], references: [id], onDelete: Restrict)
+  latestSubmission          ResultSubmission?      @relation(fields: [latestSubmissionId], references: [id], onDelete: Restrict)
+  submissionItems           ResultSubmissionItem[]
+  revisions                 ResultRevision[]
+
+  @@index([courseOfferingId, status])
+  @@index([status, publishedAt])
+  @@map("course_results")
+}
+
+model ResultSubmissionItem {
+  id                         String           @id @default(uuid()) @db.Uuid
+  resultSubmissionId         String           @map("result_submission_id") @db.Uuid
+  enrollmentId               String           @map("enrollment_id") @db.Uuid
+  courseResultId             String           @map("course_result_id") @db.Uuid
+  frozenAssessmentMarksJson  Json             @map("frozen_assessment_marks_json") @db.JsonB
+  attendancePercentage       Decimal?         @map("attendance_percentage") @db.Decimal(5, 2)
+  finalNumericScore          Decimal          @map("final_numeric_score") @db.Decimal(6, 2)
+  letterGrade                String           @map("letter_grade") @db.VarChar(16)
+  gradePoints                Decimal?         @map("grade_points") @db.Decimal(4, 2)
+  isPassed                   Boolean          @map("is_passed")
+  calculationBreakdownJson   Json             @map("calculation_breakdown_json") @db.JsonB
+  createdAt                  DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  resultSubmission           ResultSubmission @relation(fields: [resultSubmissionId], references: [id], onDelete: Restrict)
+  enrollment                 Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  courseResult               CourseResult     @relation(fields: [courseResultId], references: [id], onDelete: Restrict)
+
+  @@unique([resultSubmissionId, enrollmentId])
+  @@map("result_submission_items")
+}
+
+model ResultRevision {
+  id                     String               @id @default(uuid()) @db.Uuid
+  courseResultId         String               @map("course_result_id") @db.Uuid
+  enrollmentId           String               @map("enrollment_id") @db.Uuid
+  revisionNumber         Int                  @map("revision_number")
+  gradingPolicyVersionId String               @map("grading_policy_version_id") @db.Uuid
+  previousScore          Decimal?             @map("previous_score") @db.Decimal(6, 2)
+  newScore               Decimal              @map("new_score") @db.Decimal(6, 2)
+  previousLetterGrade    String?              @map("previous_letter_grade") @db.VarChar(16)
+  newLetterGrade         String               @map("new_letter_grade") @db.VarChar(16)
+  previousIsPassed       Boolean?             @map("previous_is_passed")
+  newIsPassed            Boolean              @map("new_is_passed")
+  previousBreakdownJson  Json?                @map("previous_breakdown_json") @db.JsonB
+  newBreakdownJson       Json                 @map("new_breakdown_json") @db.JsonB
+  reason                 String               @db.Text
+  requestedById          String               @map("requested_by_id") @db.Uuid
+  approvedById           String?              @map("approved_by_id") @db.Uuid
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  courseResult           CourseResult         @relation(fields: [courseResultId], references: [id], onDelete: Restrict)
+  enrollment             Enrollment           @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  gradingPolicyVersion   GradingPolicyVersion @relation(fields: [gradingPolicyVersionId], references: [id], onDelete: Restrict)
+  requestedBy            User                 @relation("RevisionRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy             User?                @relation("RevisionApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@unique([courseResultId, revisionNumber])
+  @@index([enrollmentId, createdAt(sort: Desc)])
+  @@map("result_revisions")
+}
+
+model Notification {
+  id            String           @id @default(uuid()) @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  type          NotificationType
+  titleEn       String           @map("title_en") @db.VarChar(200)
+  titleAm       String           @map("title_am") @db.VarChar(200)
+  messageEn     String           @map("message_en") @db.Text
+  messageAm     String           @map("message_am") @db.Text
+  referenceType String?          @map("reference_type") @db.VarChar(40)
+  referenceId   String?          @map("reference_id") @db.Uuid
+  isRead        Boolean          @default(false) @map("is_read")
+  readAt        DateTime?        @map("read_at") @db.Timestamptz
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  user          User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
 }

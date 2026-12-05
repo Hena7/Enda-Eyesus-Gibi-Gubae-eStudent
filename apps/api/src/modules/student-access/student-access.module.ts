@@ -1,4 +1,9 @@
-import type { PaginatedResponse, StudentEnrolledCourseDto } from '@estudent/contracts';
+import type {
+  CalculationBreakdownDto,
+  PaginatedResponse,
+  StudentEnrolledCourseDto,
+  StudentPublishedResultDto,
+} from '@estudent/contracts';
 import {
   Controller,
   ForbiddenException,
@@ -97,6 +102,49 @@ export class StudentAccessService {
       query,
     );
   }
+
+  async getMyResults(actor: AuthenticatedUser): Promise<StudentPublishedResultDto[]> {
+    if (!actor.studentProfile) {
+      throw new ForbiddenException('No student profile linked to this account.');
+    }
+
+    const published = await this.prisma.courseResult.findMany({
+      where: {
+        status: 'PUBLISHED',
+        enrollment: { studentId: actor.studentProfile.id },
+      },
+      include: {
+        courseOffering: {
+          select: {
+            sectionCode: true,
+            course: { select: { code: true, titleEn: true, titleAm: true } },
+            semester: { select: { nameEn: true, nameAm: true } },
+          },
+        },
+      },
+      orderBy: [{ publishedAt: 'desc' }, { updatedAt: 'desc' }],
+    });
+
+    return published.map((r) => ({
+      courseResultId: r.id,
+      enrollmentId: r.enrollmentId,
+      courseOfferingId: r.courseOfferingId,
+      courseCode: r.courseOffering.course.code,
+      courseTitleEn: r.courseOffering.course.titleEn,
+      courseTitleAm: r.courseOffering.course.titleAm,
+      semesterNameEn: r.courseOffering.semester.nameEn,
+      semesterNameAm: r.courseOffering.semester.nameAm,
+      sectionCode: r.courseOffering.sectionCode,
+      finalNumericScore: r.finalNumericScore.toString(),
+      letterGrade: r.letterGrade,
+      gradePoints: r.gradePoints ? r.gradePoints.toString() : null,
+      isPassed: r.isPassed,
+      attendancePercentage: r.attendancePercentage ? r.attendancePercentage.toString() : null,
+      publishedAt: r.publishedAt ? r.publishedAt.toISOString() : null,
+      revisionNumber: r.revisionNumber,
+      calculationBreakdownJson: r.calculationBreakdownJson as unknown as CalculationBreakdownDto,
+    }));
+  }
 }
 
 @ApiTags('Student Self-Service')
@@ -120,6 +168,13 @@ export class StudentAccessController {
     @Query() query: PaginationQueryDto,
   ): Promise<PaginatedResponse<StudentEnrolledCourseDto>> {
     return this.studentAccessService.getMyCourses(user, query);
+  }
+
+  @Roles('STUDENT')
+  @Get('me/results')
+  @ApiOperation({ summary: 'List ONLY officially PUBLISHED course results for the student' })
+  getMyResults(@CurrentUser() user: AuthenticatedUser): Promise<StudentPublishedResultDto[]> {
+    return this.studentAccessService.getMyResults(user);
   }
 }
 

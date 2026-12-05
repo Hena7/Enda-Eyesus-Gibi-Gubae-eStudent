@@ -382,6 +382,7 @@ export class TeacherOperationsService {
   ): Promise<AttendanceSessionDto> {
     const { actingTeacherId } = await this.scopeService.verifyOfferingAccess(actor, offeringId, {
       requireTeacherActorId: true,
+      requireMutableGrades: true,
     });
     const sessionDate = parseDateStrict(dto.sessionDate, 'sessionDate');
 
@@ -493,7 +494,9 @@ export class TeacherOperationsService {
     });
     if (!session) throw new NotFoundException('Attendance session not found.');
 
-    await this.scopeService.verifyOfferingAccess(actor, session.courseOfferingId);
+    await this.scopeService.verifyOfferingAccess(actor, session.courseOfferingId, {
+      requireMutableGrades: true,
+    });
 
     const enrollments = await this.prisma.enrollment.findMany({
       where: { courseOfferingId: session.courseOfferingId, status: 'ENROLLED' },
@@ -545,7 +548,9 @@ export class TeacherOperationsService {
     const session = await this.prisma.attendanceSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new NotFoundException('Attendance session not found.');
 
-    await this.scopeService.verifyOfferingAccess(actor, session.courseOfferingId);
+    await this.scopeService.verifyOfferingAccess(actor, session.courseOfferingId, {
+      requireMutableGrades: true,
+    });
 
     if (session.status === AttendanceSessionStatus.FINALIZED && actor.roleCode !== 'SUPER_ADMIN') {
       throw new ConflictException('Attendance session is finalized. Reopen it before editing.');
@@ -718,6 +723,7 @@ export class TeacherOperationsService {
   ): Promise<AssessmentDto> {
     const { actingTeacherId } = await this.scopeService.verifyOfferingAccess(actor, offeringId, {
       requireTeacherActorId: true,
+      requireMutableGrades: true,
     });
 
     const category = await this.prisma.assessmentCategory.findUnique({
@@ -782,7 +788,9 @@ export class TeacherOperationsService {
     const existing = await this.prisma.assessment.findUnique({ where: { id: assessmentId } });
     if (!existing) throw new NotFoundException('Assessment not found.');
 
-    await this.scopeService.verifyOfferingAccess(actor, existing.courseOfferingId);
+    await this.scopeService.verifyOfferingAccess(actor, existing.courseOfferingId, {
+      requireMutableGrades: true,
+    });
 
     if (existing.isLocked && actor.roleCode !== 'SUPER_ADMIN') {
       throw new ConflictException('Assessment is locked and cannot be edited.');
@@ -872,7 +880,9 @@ export class TeacherOperationsService {
     const existing = await this.prisma.assessment.findUnique({ where: { id: assessmentId } });
     if (!existing) throw new NotFoundException('Assessment not found.');
 
-    await this.scopeService.verifyOfferingAccess(actor, existing.courseOfferingId);
+    await this.scopeService.verifyOfferingAccess(actor, existing.courseOfferingId, {
+      requireMutableGrades: true,
+    });
 
     if (existing.isLocked) {
       throw new ConflictException('Locked assessment cannot be deleted.');
@@ -917,7 +927,9 @@ export class TeacherOperationsService {
     });
     if (!assessment) throw new NotFoundException('Assessment not found.');
 
-    await this.scopeService.verifyOfferingAccess(actor, assessment.courseOfferingId);
+    await this.scopeService.verifyOfferingAccess(actor, assessment.courseOfferingId, {
+      requireMutableGrades: true,
+    });
 
     const enrollments = await this.prisma.enrollment.findMany({
       where: { courseOfferingId: assessment.courseOfferingId, status: 'ENROLLED' },
@@ -970,7 +982,9 @@ export class TeacherOperationsService {
     const assessment = await this.prisma.assessment.findUnique({ where: { id: assessmentId } });
     if (!assessment) throw new NotFoundException('Assessment not found.');
 
-    await this.scopeService.verifyOfferingAccess(actor, assessment.courseOfferingId);
+    await this.scopeService.verifyOfferingAccess(actor, assessment.courseOfferingId, {
+      requireMutableGrades: true,
+    });
 
     if (assessment.isLocked) {
       throw new ConflictException('Assessment is locked for mark edits.');

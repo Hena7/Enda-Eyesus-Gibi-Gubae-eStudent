@@ -279,6 +279,10 @@ function createPhase5PrismaMock() {
       create: () => Promise.resolve({ id: randomUUID() }),
     },
 
+    resultSubmission: {
+      findFirst: () => Promise.resolve(null),
+    },
+
     role: {
       findUnique: ({ where }: { where: { code?: RoleCode; id?: string } }) =>
         Promise.resolve(roles.find((r) => r.code === where.code || r.id === where.id) ?? null),

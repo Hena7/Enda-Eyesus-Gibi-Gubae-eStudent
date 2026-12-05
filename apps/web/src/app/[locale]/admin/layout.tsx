@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Award,
   BookCopy,
   FileClock,
   GraduationCap,
@@ -54,6 +55,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             href: `/${locale}/admin/grading/`,
             label: t('nav.grading'),
             icon: <Scale className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/results/`,
+            label: t('nav.results'),
+            icon: <Award className="h-4 w-4" aria-hidden="true" />,
           },
           {
             href: `/${locale}/admin/audit/`,

@@ -858,3 +858,177 @@ export interface PolicySimulationResponseDto {
   warnings: string[];
   results: SimulationStudentResultDto[];
 }
+
+// ============================================================
+// Phase 7 — Result Calculation, Approval, Publication & Revisions
+// ============================================================
+
+export const SUBMISSION_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'REJECTED',
+  'APPROVED',
+  'PUBLISHED',
+  'SUPERSEDED',
+] as const;
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+
+export const COURSE_RESULT_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'REJECTED',
+  'APPROVED',
+  'PUBLISHED',
+] as const;
+export type CourseResultStatus = (typeof COURSE_RESULT_STATUSES)[number];
+
+export const NOTIFICATION_TYPES = [
+  'RESULT_PUBLISHED',
+  'RESULT_SUBMITTED',
+  'RESULT_REJECTED',
+  'ANNOUNCEMENT',
+  'ACCOUNT_SECURITY',
+  'SYSTEM',
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export interface FrozenMarkItemDto {
+  assessmentId: string;
+  titleEn: string;
+  titleAm: string | null;
+  categoryCode: string;
+  maxScore: string;
+  rawScore: string | null;
+  status: MarkStatus;
+  version: number;
+}
+
+export interface ResultRevisionDto {
+  id: string;
+  courseResultId: string;
+  enrollmentId: string;
+  revisionNumber: number;
+  gradingPolicyVersionId: string;
+  previousScore: string | null;
+  newScore: string;
+  previousLetterGrade: string | null;
+  newLetterGrade: string;
+  previousIsPassed: boolean | null;
+  newIsPassed: boolean;
+  reason: string;
+  requestedById: string;
+  approvedById: string | null;
+  createdAt: string;
+}
+
+export interface CourseResultDto {
+  id: string;
+  enrollmentId: string;
+  studentId: string;
+  studentCode: string;
+  studentNameEn: string;
+  studentNameAm: string;
+  courseOfferingId: string;
+  gradingPolicyVersionId: string;
+  latestSubmissionId: string | null;
+  status: CourseResultStatus;
+  attendancePercentage: string | null;
+  attendanceScore: string | null;
+  weightedAssessmentScore: string;
+  finalNumericScore: string;
+  letterGrade: string;
+  gradePoints: string | null;
+  isPassed: boolean;
+  calculationBreakdownJson: CalculationBreakdownDto;
+  isLocked: boolean;
+  publishedAt: string | null;
+  revisionNumber: number;
+  version: number;
+  updatedAt: string;
+}
+
+export interface ResultSubmissionSummaryDto {
+  id: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  semesterNameEn: string;
+  semesterNameAm: string;
+  sectionCode: string;
+  gradingPolicyVersionId: string;
+  policyCode: string;
+  policyVersionNumber: number;
+  submissionNumber: number;
+  status: SubmissionStatus;
+  submittedByTeacherId: string | null;
+  submittedByTeacherNameEn: string | null;
+  submittedByTeacherNameAm: string | null;
+  submittedAt: string | null;
+  reviewedByAdminId: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  approvedAt: string | null;
+  publishedAt: string | null;
+  snapshotHash: string | null;
+  itemsCount: number;
+  version: number;
+  createdAt: string;
+}
+
+export interface ResultSubmissionItemDto {
+  id: string;
+  resultSubmissionId: string;
+  enrollmentId: string;
+  courseResultId: string;
+  studentCode: string;
+  studentNameEn: string;
+  studentNameAm: string;
+  frozenAssessmentMarks: FrozenMarkItemDto[];
+  attendancePercentage: string | null;
+  finalNumericScore: string;
+  letterGrade: string;
+  gradePoints: string | null;
+  isPassed: boolean;
+  calculationBreakdownJson: CalculationBreakdownDto;
+  revisions: ResultRevisionDto[];
+}
+
+export interface ResultSubmissionDetailDto {
+  submission: ResultSubmissionSummaryDto;
+  items: ResultSubmissionItemDto[];
+}
+
+export interface OfferingResultsOverviewDto {
+  offeringId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  resolvedPolicyVersionId: string | null;
+  resolvedPolicyCode: string | null;
+  resolvedPolicyVersionNumber: number | null;
+  latestSubmission: ResultSubmissionSummaryDto | null;
+  submissions: ResultSubmissionSummaryDto[];
+  results: CourseResultDto[];
+  revisions: ResultRevisionDto[];
+}
+
+export interface StudentPublishedResultDto {
+  courseResultId: string;
+  enrollmentId: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  semesterNameEn: string;
+  semesterNameAm: string;
+  sectionCode: string;
+  finalNumericScore: string;
+  letterGrade: string;
+  gradePoints: string | null;
+  isPassed: boolean;
+  attendancePercentage: string | null;
+  publishedAt: string | null;
+  revisionNumber: number;
+  calculationBreakdownJson: CalculationBreakdownDto;
+}
