@@ -13,6 +13,7 @@ import {
 import {
   CourseOfferingStatus,
   EnrollmentStatus,
+  PolicyVersionStatus,
   Prisma,
   TeacherAssignmentRole,
 } from '@prisma/client';
@@ -71,6 +72,7 @@ export class CourseDeliveryService {
       sectionCode: row.sectionCode,
       maxCapacity: row.maxCapacity,
       status: row.status,
+      gradingPolicyVersionId: row.gradingPolicyVersionId ?? null,
       enrolledCount: row._count.enrollments,
       assignedTeachersCount: row._count.teacherAssignments,
       createdAt: row.createdAt.toISOString(),
@@ -119,10 +121,23 @@ export class CourseDeliveryService {
     );
   }
 
+  private async assertActivePolicyVersion(versionId?: string | null): Promise<void> {
+    if (!versionId) return;
+    const policyVersion = await this.prisma.gradingPolicyVersion.findUnique({
+      where: { id: versionId },
+      select: { status: true },
+    });
+    if (!policyVersion || policyVersion.status !== PolicyVersionStatus.ACTIVE) {
+      throw new BadRequestException('Selected grading policy version must exist and be ACTIVE.');
+    }
+  }
+
   async createOffering(
     dto: CreateCourseOfferingDto,
     actor: AuthenticatedUser,
   ): Promise<CourseOfferingDto> {
+    await this.assertActivePolicyVersion(dto.gradingPolicyVersionId);
+
     try {
       const created = await this.prisma.$transaction(async (tx) => {
         const offering = await tx.courseOffering.create({
@@ -131,6 +146,7 @@ export class CourseDeliveryService {
             semesterId: dto.semesterId,
             classGroupId: dto.classGroupId,
             sectionCode: (dto.sectionCode ?? 'A').trim().toUpperCase(),
+            gradingPolicyVersionId: dto.gradingPolicyVersionId ?? null,
             maxCapacity: dto.maxCapacity ?? null,
             status: dto.status ?? CourseOfferingStatus.ACTIVE,
           },
@@ -165,6 +181,8 @@ export class CourseDeliveryService {
     const existing = await this.prisma.courseOffering.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Course offering not found.');
 
+    await this.assertActivePolicyVersion(dto.gradingPolicyVersionId);
+
     try {
       const updated = await this.prisma.$transaction(async (tx) => {
         const offering = await tx.courseOffering.update({
@@ -175,6 +193,9 @@ export class CourseDeliveryService {
             ...(dto.classGroupId !== undefined ? { classGroupId: dto.classGroupId } : {}),
             ...(dto.sectionCode !== undefined
               ? { sectionCode: dto.sectionCode.trim().toUpperCase() }
+              : {}),
+            ...(dto.gradingPolicyVersionId !== undefined
+              ? { gradingPolicyVersionId: dto.gradingPolicyVersionId }
               : {}),
             ...(dto.maxCapacity !== undefined ? { maxCapacity: dto.maxCapacity } : {}),
             ...(dto.status !== undefined ? { status: dto.status } : {}),

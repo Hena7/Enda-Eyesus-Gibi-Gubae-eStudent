@@ -13,6 +13,7 @@ import { RolesGuard } from './modules/access-control/roles.guard';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CourseDeliveryModule } from './modules/course-delivery/course-delivery.module';
+import { GradingModule } from './modules/grading/grading.module';
 import { HealthModule } from './modules/health/health.module';
 import { PeopleModule } from './modules/people/people.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -46,6 +47,7 @@ import { UsersModule } from './modules/users/users.module';
     UsersModule,
     AcademicsModule,
     CourseDeliveryModule,
+    GradingModule,
     PeopleModule,
     TeacherAccessModule,
     TeacherOperationsModule,

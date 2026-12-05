@@ -5,6 +5,7 @@ import {
   FileClock,
   GraduationCap,
   Layers,
+  Scale,
   Settings,
   UserCheck,
   Users,
@@ -48,6 +49,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             href: `/${locale}/admin/delivery/`,
             label: t('nav.delivery'),
             icon: <BookCopy className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/grading/`,
+            label: t('nav.grading'),
+            icon: <Scale className="h-4 w-4" aria-hidden="true" />,
           },
           {
             href: `/${locale}/admin/audit/`,

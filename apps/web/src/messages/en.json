@@ -4,7 +4,7 @@
     "institution": "Enda Eyesus Gibi Gubae",
     "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — Regular Curriculum Portal",
     "tagline": "Unified academic portal for courses, attendance, assessments, and verified results.",
-    "phaseBadge": "Phase 5 — Teacher Portal & Attendance / Marks"
+    "phaseBadge": "Phase 6 — Configurable Grading Engine"
   },
   "nav": {
     "switchLanguage": "አማርኛ",
@@ -18,6 +18,7 @@
     "teachers": "Teachers",
     "academics": "Academic Structure",
     "delivery": "Offerings & Enrollments",
+    "grading": "Grading Policies",
     "auditLogs": "Audit Logs",
     "courses": "My Courses",
     "attendance": "Attendance",
@@ -115,6 +116,12 @@
     "classGroups": "Class Groups",
     "courses": "Courses",
     "assessmentCategories": "Assessment Categories",
+    "gradingTitle": "Configurable Grading Policies & Simulation",
+    "createPolicy": "Create Grading Policy",
+    "activateVersion": "Activate Policy Version",
+    "cloneDraft": "Clone as New Draft",
+    "runSimulation": "Run Simulation",
+    "loadIllustrativeTemplate": "Load Illustrative Template (Not Official Rules)",
     "deliveryTitle": "Course Offerings, Teacher Assignments & Enrollments",
     "offerings": "Course Offerings",
     "assignments": "Teacher Assignments",

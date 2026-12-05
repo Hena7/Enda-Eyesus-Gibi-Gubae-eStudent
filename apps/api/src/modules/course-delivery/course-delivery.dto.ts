@@ -73,6 +73,11 @@ export class CreateCourseOfferingDto {
   @Max(1000)
   maxCapacity?: number;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  gradingPolicyVersionId?: string | null;
+
   @ApiPropertyOptional({ enum: CourseOfferingStatus, default: CourseOfferingStatus.ACTIVE })
   @IsOptional()
   @IsEnum(CourseOfferingStatus)

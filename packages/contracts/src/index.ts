@@ -366,6 +366,7 @@ export interface CourseOfferingDto {
   sectionCode: string;
   maxCapacity: number | null;
   status: CourseOfferingStatus;
+  gradingPolicyVersionId: string | null;
   enrolledCount: number;
   assignedTeachersCount: number;
   createdAt: string;
@@ -694,4 +695,166 @@ export interface TeacherCourseReportDto {
   attendanceSummary: TeacherCourseAttendanceSummaryRowDto[];
   assessments: TeacherCourseAssessmentColumnDto[];
   gradebookRows: TeacherCourseGradebookRowDto[];
+}
+
+// ============================================================
+// Phase 6 — Configurable Grading Engine Contracts
+// ============================================================
+
+export const GRADING_SCOPE_TYPES = ['INSTITUTION', 'PROGRAM', 'COURSE'] as const;
+export type GradingScopeType = (typeof GRADING_SCOPE_TYPES)[number];
+
+export const POLICY_VERSION_STATUSES = ['DRAFT', 'ACTIVE', 'RETIRED'] as const;
+export type PolicyVersionStatus = (typeof POLICY_VERSION_STATUSES)[number];
+
+export const ROUNDING_MODES = ['HALF_UP', 'HALF_EVEN', 'FLOOR', 'CEILING'] as const;
+export type RoundingMode = (typeof ROUNDING_MODES)[number];
+
+export const MISSING_MARK_RULES = ['ZERO', 'PRORATE', 'INCOMPLETE_FAIL'] as const;
+export type MissingMarkRule = (typeof MISSING_MARK_RULES)[number];
+
+export interface AssessmentWeightDto {
+  id: string;
+  categoryId: string;
+  categoryCode: string;
+  categoryNameEn: string;
+  categoryNameAm: string;
+  weightPercentage: string;
+  minAssessmentsCount: number;
+  dropLowestCount: number;
+}
+
+export interface GradeScaleDto {
+  id: string;
+  letterGrade: string;
+  labelEn: string | null;
+  labelAm: string | null;
+  minPercentage: string;
+  maxPercentage: string;
+  gradePoints: string | null;
+  isPassing: boolean;
+  sequenceOrder: number;
+}
+
+export interface PolicyValidationResultDto {
+  isValid: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface GradingPolicyVersionDto {
+  id: string;
+  policyId: string;
+  policyCode: string;
+  policyNameEn: string;
+  policyNameAm: string;
+  version: number;
+  status: PolicyVersionStatus;
+  requireWeightsSumTo100: boolean;
+  roundingMode: RoundingMode;
+  roundingPrecision: number;
+  missingMarkRule: MissingMarkRule;
+  passThresholdPercentage: string;
+  attendanceEnabled: boolean;
+  attendanceWeightPercentage: string;
+  attendanceMinRequiredPercentage: string | null;
+  attendanceExcusedAsPresent: boolean;
+  attendanceLateWeight: string;
+  gpaScaleEnabled: boolean;
+  gpaScaleMax: string | null;
+  isImmutable: boolean;
+  activatedById: string | null;
+  activatedAt: string | null;
+  createdAt: string;
+  assessmentWeights: AssessmentWeightDto[];
+  gradeScales: GradeScaleDto[];
+  validation: PolicyValidationResultDto;
+}
+
+export interface GradingPolicySummaryVersionDto {
+  id: string;
+  version: number;
+  status: PolicyVersionStatus;
+  isImmutable: boolean;
+  activatedAt: string | null;
+  createdAt: string;
+}
+
+export interface GradingPolicyDto {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  description: string | null;
+  scopeType: GradingScopeType;
+  programId: string | null;
+  programNameEn: string | null;
+  programNameAm: string | null;
+  courseId: string | null;
+  courseCode: string | null;
+  courseTitleEn: string | null;
+  courseTitleAm: string | null;
+  isActive: boolean;
+  createdAt: string;
+  versions: GradingPolicySummaryVersionDto[];
+}
+
+export interface CategoryBreakdownDto {
+  categoryId: string;
+  categoryCode: string;
+  categoryNameEn: string;
+  categoryNameAm: string;
+  configuredWeightPercentage: string;
+  effectiveWeightPercentage: string;
+  assessmentsCount: number;
+  countedAssessmentsCount: number;
+  droppedCount: number;
+  excusedCount: number;
+  missingCount: number;
+  earnedPoints: string;
+  maxPoints: string;
+  normalizedPercentage: string;
+  weightedContribution: string;
+  wasMissingAssessments: boolean;
+}
+
+export interface CalculationBreakdownDto {
+  policyVersionId: string;
+  policyVersionNumber: number;
+  roundingMode: RoundingMode;
+  roundingPrecision: number;
+  missingMarkRule: MissingMarkRule;
+  isComplete: boolean;
+  hasMissingIncomplete: boolean;
+  attendanceEligibilityFailed: boolean;
+  weightedAssessmentScore: string;
+  attendancePercentage: string | null;
+  attendanceScore: string | null;
+  rawUnroundedScore: string;
+  finalNumericScore: string;
+  letterGrade: string;
+  gradePoints: string | null;
+  isPassed: boolean;
+  warnings: string[];
+  categories: CategoryBreakdownDto[];
+}
+
+export interface SimulationStudentResultDto {
+  studentLabel: string;
+  enrollmentId: string | null;
+  breakdown: CalculationBreakdownDto;
+}
+
+export interface PolicySimulationResponseDto {
+  policyVersionId: string;
+  source: 'SYNTHETIC' | 'OFFERING';
+  courseOfferingId: string | null;
+  totalStudents: number;
+  passedCount: number;
+  failedCount: number;
+  passRatePercent: number;
+  averageScore: string;
+  gradeDistribution: Record<string, number>;
+  warnings: string[];
+  results: SimulationStudentResultDto[];
 }

@@ -10,6 +10,7 @@ import {
   type CourseOfferingStatus,
   type EnrollmentDto,
   type EnrollmentStatus,
+  type GradingPolicyDto,
   type PaginatedResponse,
   type SemesterDto,
   type StudentDetailDto,
@@ -62,6 +63,7 @@ export function DeliveryWorkspace() {
   const [offeringClassGroupId, setOfferingClassGroupId] = useState('');
   const [offeringSectionCode, setOfferingSectionCode] = useState('A');
   const [offeringMaxCapacity, setOfferingMaxCapacity] = useState('');
+  const [offeringPolicyVersionId, setOfferingPolicyVersionId] = useState('');
   const [offeringStatus, setOfferingStatus] = useState<CourseOfferingStatus>('ACTIVE');
 
   // Teacher Assignment form state
@@ -99,6 +101,10 @@ export function DeliveryWorkspace() {
   const studentsLookup = useQuery({
     queryKey: ['delivery', 'lookup', 'students'],
     queryFn: () => apiRequest<PaginatedResponse<StudentDetailDto>>('/students?limit=100'),
+  });
+  const policiesLookup = useQuery({
+    queryKey: ['delivery', 'lookup', 'grading-policies'],
+    queryFn: () => apiRequest<PaginatedResponse<GradingPolicyDto>>('/grading-policies?limit=100'),
   });
 
   // Tab queries
@@ -153,6 +159,7 @@ export function DeliveryWorkspace() {
     setOfferingClassGroupId('');
     setOfferingSectionCode('A');
     setOfferingMaxCapacity('');
+    setOfferingPolicyVersionId('');
     setOfferingStatus('ACTIVE');
   };
 
@@ -163,6 +170,7 @@ export function DeliveryWorkspace() {
         semesterId: offeringSemesterId,
         classGroupId: offeringClassGroupId,
         sectionCode: offeringSectionCode.trim() || 'A',
+        gradingPolicyVersionId: offeringPolicyVersionId || null,
         ...(offeringMaxCapacity.trim() ? { maxCapacity: Number(offeringMaxCapacity) } : {}),
         status: offeringStatus,
       };
@@ -482,6 +490,26 @@ export function DeliveryWorkspace() {
               placeholder="Max Capacity (opt.)"
               className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
             />
+
+            <select
+              aria-label="Active Grading Policy Version"
+              value={offeringPolicyVersionId}
+              onChange={(e) => {
+                setOfferingPolicyVersionId(e.target.value);
+              }}
+              className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
+            >
+              <option value="">Grading Policy Version (opt.)...</option>
+              {(policiesLookup.data?.data ?? []).flatMap((pol) =>
+                pol.versions
+                  .filter((v) => v.status === 'ACTIVE')
+                  .map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {pol.code} — v{String(v.version)} ({isAm ? pol.nameAm : pol.nameEn})
+                    </option>
+                  )),
+              )}
+            </select>
 
             {editingOfferingId ? (
               <select
@@ -854,6 +882,7 @@ export function DeliveryWorkspace() {
                               setOfferingClassGroupId(o.classGroupId);
                               setOfferingSectionCode(o.sectionCode);
                               setOfferingMaxCapacity(o.maxCapacity ? String(o.maxCapacity) : '');
+                              setOfferingPolicyVersionId(o.gradingPolicyVersionId ?? '');
                               setOfferingStatus(o.status);
                             }}
                             className="min-h-8 px-2 py-1 text-xs"
