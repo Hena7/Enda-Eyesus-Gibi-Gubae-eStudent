@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Activity, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Activity, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { fetchApiLiveness } from '@/lib/api-client';
@@ -11,13 +11,14 @@ export function ApiHealthBadge() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['health', 'live'],
     queryFn: fetchApiLiveness,
-    retry: 0,
+    retry: 3,
+    retryDelay: 4000,
   });
 
   if (isLoading) {
     return (
       <div className="inline-flex items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-sm text-[#59564F]">
-        <Activity className="h-4 w-4 text-[#B08D48]" aria-hidden="true" />
+        <Activity className="h-4 w-4 animate-pulse text-[#B08D48]" aria-hidden="true" />
         <span>
           {t('apiLabel')}: {t('checking')}
         </span>

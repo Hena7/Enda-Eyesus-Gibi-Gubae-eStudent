@@ -1,9 +1,21 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
-import { validateEnv } from './config/env.validation';
+import { type EnvConfig, validateEnv } from './config/env.validation';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
+import { AccessControlModule } from './modules/access-control/access-control.module';
+import { JwtAuthGuard } from './modules/access-control/jwt-auth.guard';
+import { PermissionsGuard } from './modules/access-control/permissions.guard';
+import { RolesGuard } from './modules/access-control/roles.guard';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { SettingsModule } from './modules/settings/settings.module';
+import { StudentAccessModule } from './modules/student-access/student-access.module';
+import { TeacherAccessModule } from './modules/teacher-access/teacher-access.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -12,8 +24,31 @@ import { HealthModule } from './modules/health/health.module';
       validate: validateEnv,
       envFilePath: ['.env.local', '.env'],
     }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService<EnvConfig, true>) => [
+        {
+          name: 'default',
+          ttl: configService.get('AUTH_RATE_LIMIT_TTL_MS', { infer: true }),
+          limit: 120,
+        },
+      ],
+    }),
     PrismaModule,
+    AccessControlModule,
+    AuditModule,
+    SettingsModule,
+    AuthModule,
+    UsersModule,
+    TeacherAccessModule,
+    StudentAccessModule,
     HealthModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
 })
 export class AppModule {}

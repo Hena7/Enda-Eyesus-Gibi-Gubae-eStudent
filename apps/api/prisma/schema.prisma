@@ -97,6 +97,15 @@ enum AcademicHistoryStatus {
   RETAINED
 }
 
+enum SystemSettingCategory {
+  INSTITUTION
+  AUTH
+  ACADEMIC
+  GRADING
+  BRANDING
+  BACKUP
+}
+
 model Role {
   id              String           @id @default(uuid()) @db.Uuid
   code            RoleCode         @unique
@@ -156,6 +165,13 @@ model User {
   teacherAssignments   TeacherAssignment[]      @relation("AssignedByUser")
   enrolledRecords      Enrollment[]             @relation("EnrolledByUser")
   recordedHistories    StudentAcademicHistory[] @relation("PromotedByUser")
+  activationCodes      ActivationCode[]         @relation("UserActivationCodes")
+  issuedActivationCodes ActivationCode[]        @relation("ActivationCreatedBy")
+  refreshSessions      RefreshSession[]
+  passwordResetTokens  PasswordResetToken[]     @relation("UserResetTokens")
+  issuedResetTokens    PasswordResetToken[]     @relation("ResetIssuedByAdmin")
+  auditLogs            AuditLog[]
+  updatedSettings      SystemSetting[]
 
   @@index([status, roleId])
   @@map("users")
@@ -473,4 +489,92 @@ model Enrollment {
   @@index([courseOfferingId, status])
   @@index([studentId, status])
   @@map("enrollments")
+}
+
+model ActivationCode {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  codeHash    String    @map("code_hash") @db.Char(64)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  usedAt      DateTime? @map("used_at") @db.Timestamptz
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5) @map("max_attempts")
+  createdById String    @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user        User      @relation("UserActivationCodes", fields: [userId], references: [id], onDelete: Restrict)
+  createdBy   User      @relation("ActivationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([userId, expiresAt])
+  @@map("activation_codes")
+}
+
+model RefreshSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  tokenFamilyId       String    @map("token_family_id") @db.Uuid
+  tokenHash           String    @unique @map("token_hash") @db.Char(64)
+  userAgent           String?   @map("user_agent") @db.VarChar(512)
+  ipHash              String?   @map("ip_hash") @db.Char(64)
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz
+  revokedReason       String?   @map("revoked_reason") @db.VarChar(80)
+  replacedBySessionId String?   @map("replaced_by_session_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user                User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, revokedAt])
+  @@index([tokenFamilyId])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}
+
+model PasswordResetToken {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  tokenHash       String    @unique @map("token_hash") @db.Char(64)
+  issuedByAdminId String?   @map("issued_by_admin_id") @db.Uuid
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz
+  usedAt          DateTime? @map("used_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user            User      @relation("UserResetTokens", fields: [userId], references: [id], onDelete: Restrict)
+  issuedByAdmin   User?     @relation("ResetIssuedByAdmin", fields: [issuedByAdminId], references: [id], onDelete: Restrict)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  actorRole   String?  @map("actor_role") @db.VarChar(30)
+  action      String   @db.VarChar(80)
+  entityType  String   @map("entity_type") @db.VarChar(60)
+  entityId    String?  @map("entity_id") @db.VarChar(80)
+  beforeJson  Json?    @map("before_json") @db.JsonB
+  afterJson   Json?    @map("after_json") @db.JsonB
+  reason      String?  @db.Text
+  requestId   String?  @map("request_id") @db.VarChar(64)
+  ipHash      String?  @map("ip_hash") @db.Char(64)
+  userAgent   String?  @map("user_agent") @db.VarChar(300)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  actorUser   User?    @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  id          String                @id @default(uuid()) @db.Uuid
+  key         String                @unique @db.VarChar(80)
+  valueJson   Json                  @map("value_json") @db.JsonB
+  category    SystemSettingCategory
+  description String?               @db.Text
+  updatedById String?               @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime              @updatedAt @map("updated_at") @db.Timestamptz
+  updatedBy   User?                 @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@index([category])
+  @@map("system_settings")
 }

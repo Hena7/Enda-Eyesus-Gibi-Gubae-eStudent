@@ -1,6 +1,6 @@
-import { BookOpen, GraduationCap, ShieldCheck } from 'lucide-react';
-import Link from 'next/link';
+import { BookOpen, GraduationCap, KeyRound, LogIn, ShieldCheck } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import Link from 'next/link';
 
 import { ApiHealthBadge } from '@/components/shared/api-health-badge';
 import { Card } from '@/components/ui/card';
@@ -15,7 +15,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <div className="min-h-screen bg-[#F8F6F0] text-[#242424]">
       <header className="border-b border-[#E5DFD3] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#702C36] font-semibold text-white"
@@ -31,12 +31,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          <Link
-            href={`/${targetLocale}/`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-[#E5DFD3] bg-white px-4 py-2 text-sm font-medium text-[#242424] transition-colors hover:border-[#702C36] hover:text-[#702C36] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#702C36]"
-          >
-            {t('nav.switchLanguage')}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/${targetLocale}/`}
+              className="inline-flex min-h-11 items-center rounded-lg border border-[#E5DFD3] bg-white px-4 py-2 text-sm font-medium text-[#242424] transition-colors hover:border-[#702C36] hover:text-[#702C36]"
+            >
+              {t('nav.switchLanguage')}
+            </Link>
+            <Link
+              href={`/${locale}/login/`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#702C36] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#5B222B]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>{t('nav.signIn')}</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -49,7 +58,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {t('app.institution')}
           </h2>
           <p className="max-w-2xl text-base text-[#59564F]">{t('app.tagline')}</p>
-          <div className="pt-2">
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href={`/${locale}/login/`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#702C36] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5B222B]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>{t('nav.signIn')}</span>
+            </Link>
+            <Link
+              href={`/${locale}/activate/`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#242424] hover:border-[#702C36] hover:text-[#702C36]"
+            >
+              <KeyRound className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
+              <span>{t('nav.activateAccount')}</span>
+            </Link>
             <ApiHealthBadge />
           </div>
         </section>

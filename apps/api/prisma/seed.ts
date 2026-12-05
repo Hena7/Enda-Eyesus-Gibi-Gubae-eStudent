@@ -15,6 +15,8 @@ import {
   UserStatus,
 } from '@prisma/client';
 
+import { hashPassword, hashSecretToken } from '../src/common/utils/crypto.util';
+
 const prisma = new PrismaClient();
 
 const BASE_PERMISSIONS = [
@@ -142,7 +144,7 @@ async function main(): Promise<void> {
   await grantPermissions(RoleCode.TEACHER, TEACHER_PERMISSION_CODES);
   await grantPermissions(RoleCode.STUDENT, STUDENT_PERMISSION_CODES);
 
-  // 3. Seed Fictional Super Admin User (passwordHash remains null until Phase 3 activation/auth)
+  // 3. Seed Fictional Super Admin User (passwordHash remains null unless SEED_ADMIN_PASSWORD env is set)
   const adminRoleId = rolesByCode.get(RoleCode.SUPER_ADMIN);
   const teacherRoleId = rolesByCode.get(RoleCode.TEACHER);
   const studentRoleId = rolesByCode.get(RoleCode.STUDENT);
@@ -150,19 +152,49 @@ async function main(): Promise<void> {
     throw new Error('Failed to initialize core system roles.');
   }
 
+  const optionalAdminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  const hashedAdminPassword = optionalAdminPassword
+    ? await hashPassword(optionalAdminPassword)
+    : null;
+
   const seedAdmin = await prisma.user.upsert({
     where: { username: 'dev.admin.fictional' },
-    update: {},
+    update: hashedAdminPassword
+      ? {
+          passwordHash: hashedAdminPassword,
+          status: UserStatus.ACTIVE,
+          activatedAt: new Date(),
+        }
+      : {},
     create: {
       roleId: adminRoleId,
       username: 'dev.admin.fictional',
       email: 'admin.fictional@estudent.invalid',
       phone: '+251900000001',
-      passwordHash: null,
-      status: UserStatus.PENDING_ACTIVATION,
+      passwordHash: hashedAdminPassword,
+      status: hashedAdminPassword ? UserStatus.ACTIVE : UserStatus.PENDING_ACTIVATION,
+      activatedAt: hashedAdminPassword ? new Date() : null,
       preferredLocale: Locale.am,
     },
   });
+
+  const optionalActivationCode = process.env.SEED_ADMIN_ACTIVATION_CODE?.trim().toUpperCase();
+  if (
+    optionalActivationCode &&
+    !hashedAdminPassword &&
+    seedAdmin.status === UserStatus.PENDING_ACTIVATION
+  ) {
+    const pepper =
+      process.env.TOKEN_HASH_PEPPER ?? 'estudent-dev-only-token-pepper-change-in-production-32b';
+    await prisma.activationCode.create({
+      data: {
+        userId: seedAdmin.id,
+        codeHash: hashSecretToken(optionalActivationCode, pepper),
+        expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000),
+        createdById: seedAdmin.id,
+      },
+    });
+  }
 
   // 4. Seed Sample Configurable Academic Structure (fictional development placeholders)
   const deptDoctrine = await prisma.department.upsert({

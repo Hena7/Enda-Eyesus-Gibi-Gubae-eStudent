@@ -41,7 +41,11 @@ This guide enables full cloud testing and deployment via GitHub Actions without 
    - `APP_NAME` = `eStudent API`
    - `DATABASE_URL` = _(your Neon pooled connection string from Step 1)_
    - `DIRECT_URL` = _(your Neon direct connection string from Step 1)_
-   - `CORS_ALLOWED_ORIGINS` = `https://estudent-web.pages.dev` _(replace with your exact Cloudflare Pages URL; comma-separate multiple origins without trailing slash)_
+   - `JWT_ACCESS_SECRET` = _(generate a random ≥ 32-character secret)_
+   - `TOKEN_HASH_PEPPER` = _(generate a separate random ≥ 32-character secret)_
+   - `COOKIE_SECURE` = `true`
+   - `COOKIE_SAME_SITE` = `none` _(required for cross-origin Vercel/Cloudflare Pages ↔ Render refresh cookies)_
+   - `CORS_ALLOWED_ORIGINS` = `https://estudent-web.pages.dev` _(replace with your exact Cloudflare Pages or Vercel URL; comma-separate multiple origins without trailing slash)_
 4. Once created, copy:
    - Your Render public URL, e.g. `https://estudent-api.onrender.com`
    - Optional: Render **Settings → Deploy Hook URL** → save as **`RENDER_DEPLOY_HOOK_URL`** (if you want GitHub Actions to trigger API deploys only after DB migrations succeed; disable Render Auto-Deploy if using the hook).
