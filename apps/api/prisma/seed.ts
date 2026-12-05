@@ -584,6 +584,48 @@ async function main(): Promise<void> {
       });
     }
   }
+
+  // 8. Seed Configurable Default Assessment Categories
+  const categorySeeds = [
+    {
+      code: 'QUIZ',
+      nameEn: 'Quiz',
+      nameAm: 'አጭር ፈተና',
+      description: 'Short class quiz or oral check',
+    },
+    {
+      code: 'ASSIGNMENT',
+      nameEn: 'Assignment',
+      nameAm: 'የቤት ሥራ',
+      description: 'Homework, reading reflection, or project work',
+    },
+    {
+      code: 'MIDTERM',
+      nameEn: 'Midterm Exam',
+      nameAm: 'የመካከለኛ ወቅት ፈተና',
+      description: 'Mid-semester examination',
+    },
+    {
+      code: 'FINAL_EXAM',
+      nameEn: 'Final Exam',
+      nameAm: 'የመጨረሻ ፈተና',
+      description: 'End-of-semester final examination',
+    },
+    {
+      code: 'PARTICIPATION',
+      nameEn: 'Class Participation',
+      nameAm: 'የክፍል ተሳትፎ',
+      description: 'Ongoing class engagement and discussion',
+    },
+  ];
+
+  for (const cat of categorySeeds) {
+    await prisma.assessmentCategory.upsert({
+      where: { code: cat.code },
+      update: {},
+      create: cat,
+    });
+  }
 }
 
 main()

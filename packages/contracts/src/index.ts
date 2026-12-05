@@ -523,3 +523,175 @@ export interface BulkImportResultDto {
   errors: BulkImportRowErrorDto[];
   createdStudents: BulkImportStudentCreatedDto[];
 }
+
+// ============================================================
+// Phase 5 — Teacher Operations (Attendance, Assessments, Marks)
+// ============================================================
+
+export const ATTENDANCE_SESSION_STATUSES = ['OPEN', 'FINALIZED'] as const;
+export type AttendanceSessionStatus = (typeof ATTENDANCE_SESSION_STATUSES)[number];
+
+export const ATTENDANCE_STATUSES = ['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] as const;
+export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+
+export const MARK_STATUSES = ['GRADED', 'MISSING', 'EXCUSED'] as const;
+export type MarkStatus = (typeof MARK_STATUSES)[number];
+
+export interface AssessmentCategoryDto {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  description: string | null;
+  isActive: boolean;
+  isArchived: boolean;
+  createdAt: string;
+}
+
+export interface TeacherDashboardSummaryDto {
+  assignedOfferingsCount: number;
+  totalEnrolledStudents: number;
+  attendanceSessionsCount: number;
+  assessmentsCount: number;
+  offerings: TeacherCourseOfferingDto[];
+}
+
+export interface AttendanceSessionDto {
+  id: string;
+  courseOfferingId: string;
+  sessionDate: string;
+  sessionNumber: number;
+  startTime: string | null;
+  endTime: string | null;
+  topicEn: string | null;
+  topicAm: string | null;
+  conductedByTeacherId: string;
+  conductedByNameEn: string;
+  conductedByNameAm: string;
+  status: AttendanceSessionStatus;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  excusedCount: number;
+  recordedCount: number;
+  createdAt: string;
+}
+
+export interface AttendanceSessionRosterRowDto {
+  enrollmentId: string;
+  studentId: string;
+  studentCode: string;
+  firstNameEn: string;
+  lastNameEn: string;
+  firstNameAm: string;
+  lastNameAm: string;
+  recordId: string | null;
+  status: AttendanceStatus | null;
+  remarks: string | null;
+  recordedAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface AttendanceSessionRecordsResponse {
+  session: AttendanceSessionDto;
+  roster: AttendanceSessionRosterRowDto[];
+}
+
+export interface BulkAttendanceSaveResultDto {
+  sessionId: string;
+  savedCount: number;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  excusedCount: number;
+}
+
+export interface AssessmentDto {
+  id: string;
+  courseOfferingId: string;
+  categoryId: string;
+  categoryCode: string;
+  categoryNameEn: string;
+  categoryNameAm: string;
+  titleEn: string;
+  titleAm: string | null;
+  maxScore: string;
+  assessmentDate: string | null;
+  dueDate: string | null;
+  sequenceOrder: number;
+  isPublishedToStudents: boolean;
+  isLocked: boolean;
+  gradedCount: number;
+  createdByTeacherId: string;
+  createdAt: string;
+}
+
+export interface AssessmentMarkRowDto {
+  enrollmentId: string;
+  studentId: string;
+  studentCode: string;
+  firstNameEn: string;
+  lastNameEn: string;
+  firstNameAm: string;
+  lastNameAm: string;
+  markId: string | null;
+  rawScore: string | null;
+  status: MarkStatus | null;
+  remarks: string | null;
+  version: number;
+  updatedAt: string | null;
+}
+
+export interface AssessmentMarksResponse {
+  assessment: AssessmentDto;
+  roster: AssessmentMarkRowDto[];
+}
+
+export interface BulkMarksSaveResultDto {
+  assessmentId: string;
+  savedCount: number;
+}
+
+export interface TeacherCourseAttendanceSummaryRowDto {
+  enrollmentId: string;
+  studentCode: string;
+  firstNameEn: string;
+  lastNameEn: string;
+  firstNameAm: string;
+  lastNameAm: string;
+  totalSessions: number;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  excusedCount: number;
+  attendanceRatePercent: number;
+}
+
+export interface TeacherCourseAssessmentColumnDto {
+  assessmentId: string;
+  titleEn: string;
+  titleAm: string | null;
+  categoryNameEn: string;
+  categoryNameAm: string;
+  maxScore: string;
+  isLocked: boolean;
+}
+
+export interface TeacherCourseGradebookRowDto {
+  enrollmentId: string;
+  studentCode: string;
+  firstNameEn: string;
+  lastNameEn: string;
+  firstNameAm: string;
+  lastNameAm: string;
+  scores: Record<string, { rawScore: string | null; status: MarkStatus | null }>;
+}
+
+export interface TeacherCourseReportDto {
+  offering: TeacherCourseOfferingDto;
+  totalSessions: number;
+  totalAssessments: number;
+  attendanceSummary: TeacherCourseAttendanceSummaryRowDto[];
+  assessments: TeacherCourseAssessmentColumnDto[];
+  gradebookRows: TeacherCourseGradebookRowDto[];
+}

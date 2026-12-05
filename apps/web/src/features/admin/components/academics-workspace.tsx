@@ -25,7 +25,8 @@ type TabKey =
   | 'semesters'
   | 'academic-levels'
   | 'class-groups'
-  | 'courses';
+  | 'courses'
+  | 'assessment-categories';
 
 export function AcademicsWorkspace() {
   const ta = useTranslations('admin');
@@ -99,7 +100,7 @@ export function AcademicsWorkspace() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       let body: Record<string, unknown> = {};
-      if (activeTab === 'departments') {
+      if (activeTab === 'departments' || activeTab === 'assessment-categories') {
         body = { code, nameEn, nameAm };
       } else if (activeTab === 'programs') {
         body = {
@@ -204,6 +205,7 @@ export function AcademicsWorkspace() {
     { key: 'academic-levels', label: ta('academicLevels') },
     { key: 'class-groups', label: ta('classGroups') },
     { key: 'courses', label: ta('courses') },
+    { key: 'assessment-categories', label: ta('assessmentCategories') },
   ];
 
   const startEditRow = (row: Record<string, unknown>) => {

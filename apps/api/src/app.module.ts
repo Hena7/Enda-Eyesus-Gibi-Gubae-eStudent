@@ -18,6 +18,7 @@ import { PeopleModule } from './modules/people/people.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StudentAccessModule } from './modules/student-access/student-access.module';
 import { TeacherAccessModule } from './modules/teacher-access/teacher-access.module';
+import { TeacherOperationsModule } from './modules/teacher-operations/teacher-operations.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -47,6 +48,7 @@ import { UsersModule } from './modules/users/users.module';
     CourseDeliveryModule,
     PeopleModule,
     TeacherAccessModule,
+    TeacherOperationsModule,
     StudentAccessModule,
     HealthModule,
   ],

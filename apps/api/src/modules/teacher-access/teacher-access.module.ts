@@ -2,6 +2,7 @@ import type {
   OfferingStudentSummaryDto,
   PaginatedResponse,
   TeacherCourseOfferingDto,
+  TeacherDashboardSummaryDto,
 } from '@estudent/contracts';
 import {
   Controller,
@@ -105,6 +106,40 @@ export class TeacherAccessService {
     );
   }
 
+  async getDashboard(user: AuthenticatedUser): Promise<TeacherDashboardSummaryDto> {
+    this.requireTeacherProfileId(user);
+    const dashboardQuery = new PaginationQueryDto();
+    dashboardQuery.page = 1;
+    dashboardQuery.limit = 50;
+    dashboardQuery.sortOrder = 'asc';
+    const offeringsPage = await this.listAssignedCourses(user, dashboardQuery);
+    const offeringIds = offeringsPage.data.map((o) => o.offeringId);
+
+    const [attendanceSessionsCount, assessmentsCount] = offeringIds.length
+      ? await Promise.all([
+          this.prisma.attendanceSession.count({
+            where: { courseOfferingId: { in: offeringIds } },
+          }),
+          this.prisma.assessment.count({
+            where: { courseOfferingId: { in: offeringIds } },
+          }),
+        ])
+      : [0, 0];
+
+    const totalEnrolledStudents = offeringsPage.data.reduce(
+      (sum, item) => sum + item.enrolledCount,
+      0,
+    );
+
+    return {
+      assignedOfferingsCount: offeringsPage.meta.total,
+      totalEnrolledStudents,
+      attendanceSessionsCount,
+      assessmentsCount,
+      offerings: offeringsPage.data,
+    };
+  }
+
   async listAssignedOfferingStudents(
     user: AuthenticatedUser,
     offeringId: string,
@@ -197,6 +232,12 @@ export class TeacherAccessService {
 @Controller('teacher')
 export class TeacherAccessController {
   constructor(private readonly teacherAccessService: TeacherAccessService) {}
+
+  @Get('dashboard')
+  @ApiOperation({ summary: 'Teacher overview dashboard KPIs and assigned offerings' })
+  getDashboard(@CurrentUser() user: AuthenticatedUser): Promise<TeacherDashboardSummaryDto> {
+    return this.teacherAccessService.getDashboard(user);
+  }
 
   @Get('courses')
   @ApiOperation({ summary: 'List course offerings assigned to the authenticated teacher' })

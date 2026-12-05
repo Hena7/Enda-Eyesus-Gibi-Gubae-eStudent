@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { AuthCardLayout } from '@/features/auth/components/auth-card-layout';
 import { PasswordInput } from '@/features/auth/components/password-input';
+import { formatSafeCsvCell } from '@/features/teacher/use-unsaved-warning';
 import amMessages from '@/messages/am.json';
 import enMessages from '@/messages/en.json';
 
@@ -70,5 +71,13 @@ describe('Foundation localization & auth UI primitives', () => {
 
     fireEvent.click(screen.getByRole('button', { name: enMessages.auth.showPassword }));
     expect(input).toHaveAttribute('type', 'text');
+  });
+
+  it('neutralizes spreadsheet formula triggers in CSV export cells', () => {
+    expect(formatSafeCsvCell('=SUM(A1:A2)')).toBe('"\'=SUM(A1:A2)"');
+    expect(formatSafeCsvCell('+1234')).toBe('"\'+1234"');
+    expect(formatSafeCsvCell('-45')).toBe('"\'-45"');
+    expect(formatSafeCsvCell('@cmd')).toBe('"\'@cmd"');
+    expect(formatSafeCsvCell('Selam "Bekele"')).toBe('"Selam ""Bekele"""');
   });
 });

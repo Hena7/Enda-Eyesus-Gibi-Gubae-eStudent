@@ -106,6 +106,24 @@ enum SystemSettingCategory {
   BACKUP
 }
 
+enum AttendanceSessionStatus {
+  OPEN
+  FINALIZED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum MarkStatus {
+  GRADED
+  MISSING
+  EXCUSED
+}
+
 model Role {
   id              String           @id @default(uuid()) @db.Uuid
   code            RoleCode         @unique
@@ -170,8 +188,12 @@ model User {
   refreshSessions      RefreshSession[]
   passwordResetTokens  PasswordResetToken[]     @relation("UserResetTokens")
   issuedResetTokens    PasswordResetToken[]     @relation("ResetIssuedByAdmin")
-  auditLogs            AuditLog[]
-  updatedSettings      SystemSetting[]
+  auditLogs             AuditLog[]
+  updatedSettings       SystemSetting[]
+  enteredMarks          StudentAssessmentMark[]  @relation("MarksEnteredBy")
+  updatedMarks          StudentAssessmentMark[]  @relation("MarksUpdatedBy")
+  recordedAttendance    AttendanceRecord[]       @relation("AttendanceRecordedBy")
+  updatedAttendance     AttendanceRecord[]       @relation("AttendanceUpdatedBy")
 
   @@index([status, roleId])
   @@map("users")
@@ -374,6 +396,8 @@ model Teacher {
   user               User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
   department         Department?             @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   teacherAssignments TeacherAssignment[]
+  createdAssessments Assessment[]
+  conductedSessions  AttendanceSession[]
 
   @@index([departmentId, employmentStatus])
   @@map("teachers")
@@ -445,6 +469,8 @@ model CourseOffering {
   classGroup         ClassGroup           @relation(fields: [classGroupId], references: [id], onDelete: Restrict)
   teacherAssignments TeacherAssignment[]
   enrollments        Enrollment[]
+  assessments        Assessment[]
+  attendanceSessions AttendanceSession[]
 
   @@unique([courseId, semesterId, classGroupId, sectionCode])
   @@index([semesterId, status])
@@ -482,7 +508,9 @@ model Enrollment {
   updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
   student          Student          @relation(fields: [studentId], references: [id], onDelete: Restrict)
   courseOffering   CourseOffering   @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
-  enrolledBy       User?            @relation("EnrolledByUser", fields: [enrolledById], references: [id], onDelete: Restrict)
+  enrolledBy        User?                   @relation("EnrolledByUser", fields: [enrolledById], references: [id], onDelete: Restrict)
+  assessmentMarks   StudentAssessmentMark[]
+  attendanceRecords AttendanceRecord[]
 
   @@unique([studentId, courseOfferingId])
   @@unique([id, courseOfferingId])
@@ -586,4 +614,115 @@ model SequenceCounter {
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("sequence_counters")
+}
+
+model AssessmentCategory {
+  id          String       @id @default(uuid()) @db.Uuid
+  code        String       @unique @db.VarChar(40)
+  nameEn      String       @map("name_en") @db.VarChar(100)
+  nameAm      String       @map("name_am") @db.VarChar(100)
+  description String?      @db.Text
+  isActive    Boolean      @default(true) @map("is_active")
+  isArchived  Boolean      @default(false) @map("is_archived")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  assessments Assessment[]
+
+  @@index([isActive, isArchived])
+  @@map("assessment_categories")
+}
+
+model Assessment {
+  id                    String                  @id @default(uuid()) @db.Uuid
+  courseOfferingId      String                  @map("course_offering_id") @db.Uuid
+  categoryId            String                  @map("category_id") @db.Uuid
+  titleEn               String                  @map("title_en") @db.VarChar(150)
+  titleAm               String?                 @map("title_am") @db.VarChar(150)
+  maxScore              Decimal                 @map("max_score") @db.Decimal(7, 2)
+  assessmentDate        DateTime?               @map("assessment_date") @db.Date
+  dueDate               DateTime?               @map("due_date") @db.Date
+  sequenceOrder         Int                     @default(1) @map("sequence_order")
+  isPublishedToStudents Boolean                 @default(false) @map("is_published_to_students")
+  isLocked              Boolean                 @default(false) @map("is_locked")
+  createdByTeacherId    String                  @map("created_by_teacher_id") @db.Uuid
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+  courseOffering        CourseOffering          @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+  category              AssessmentCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdByTeacher      Teacher                 @relation(fields: [createdByTeacherId], references: [id], onDelete: Restrict)
+  marks                 StudentAssessmentMark[]
+
+  @@unique([id, courseOfferingId])
+  @@index([courseOfferingId, categoryId])
+  @@index([courseOfferingId, sequenceOrder])
+  @@map("assessments")
+}
+
+model StudentAssessmentMark {
+  id               String     @id @default(uuid()) @db.Uuid
+  courseOfferingId String     @map("course_offering_id") @db.Uuid
+  enrollmentId     String     @map("enrollment_id") @db.Uuid
+  assessmentId     String     @map("assessment_id") @db.Uuid
+  rawScore         Decimal?   @map("raw_score") @db.Decimal(7, 2)
+  status           MarkStatus @default(GRADED)
+  remarks          String?    @db.Text
+  enteredById      String     @map("entered_by_id") @db.Uuid
+  updatedById      String     @map("updated_by_id") @db.Uuid
+  version          Int        @default(1)
+  enteredAt        DateTime   @default(now()) @map("entered_at") @db.Timestamptz
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  enrollment       Enrollment @relation(fields: [enrollmentId, courseOfferingId], references: [id, courseOfferingId], onDelete: Restrict, map: "student_marks_enrollment_offering_fkey")
+  assessment       Assessment @relation(fields: [assessmentId, courseOfferingId], references: [id, courseOfferingId], onDelete: Restrict, map: "student_marks_assessment_offering_fkey")
+  enteredBy        User       @relation("MarksEnteredBy", fields: [enteredById], references: [id], onDelete: Restrict)
+  updatedBy        User       @relation("MarksUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([enrollmentId, assessmentId])
+  @@index([assessmentId])
+  @@index([enrollmentId])
+  @@map("student_assessment_marks")
+}
+
+model AttendanceSession {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  courseOfferingId     String                  @map("course_offering_id") @db.Uuid
+  sessionDate          DateTime                @map("session_date") @db.Date
+  sessionNumber        Int                     @default(1) @map("session_number")
+  startTime            String?                 @map("start_time") @db.VarChar(8)
+  endTime              String?                 @map("end_time") @db.VarChar(8)
+  topicEn              String?                 @map("topic_en") @db.VarChar(180)
+  topicAm              String?                 @map("topic_am") @db.VarChar(180)
+  conductedByTeacherId String                  @map("conducted_by_teacher_id") @db.Uuid
+  status               AttendanceSessionStatus @default(OPEN)
+  createdAt            DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+  courseOffering       CourseOffering          @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+  conductedByTeacher   Teacher                 @relation(fields: [conductedByTeacherId], references: [id], onDelete: Restrict)
+  records              AttendanceRecord[]
+
+  @@unique([courseOfferingId, sessionDate, sessionNumber])
+  @@unique([id, courseOfferingId])
+  @@index([courseOfferingId, sessionDate(sort: Desc)])
+  @@map("attendance_sessions")
+}
+
+model AttendanceRecord {
+  id                  String            @id @default(uuid()) @db.Uuid
+  courseOfferingId    String            @map("course_offering_id") @db.Uuid
+  attendanceSessionId String            @map("attendance_session_id") @db.Uuid
+  enrollmentId        String            @map("enrollment_id") @db.Uuid
+  status              AttendanceStatus
+  remarks             String?           @db.Text
+  recordedById        String            @map("recorded_by_id") @db.Uuid
+  updatedById         String?           @map("updated_by_id") @db.Uuid
+  recordedAt          DateTime          @default(now()) @map("recorded_at") @db.Timestamptz
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  enrollment          Enrollment        @relation(fields: [enrollmentId, courseOfferingId], references: [id, courseOfferingId], onDelete: Restrict, map: "attendance_records_enrollment_offering_fkey")
+  attendanceSession   AttendanceSession @relation(fields: [attendanceSessionId, courseOfferingId], references: [id, courseOfferingId], onDelete: Restrict, map: "attendance_records_session_offering_fkey")
+  recordedBy          User              @relation("AttendanceRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+  updatedBy           User?             @relation("AttendanceUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([enrollmentId, attendanceSessionId])
+  @@index([attendanceSessionId])
+  @@index([enrollmentId, status])
+  @@map("attendance_records")
 }
