@@ -8,6 +8,7 @@
 ## 1. Grading Policy Configuration Model
 
 ### 1.1 Policy & Versioning Structure **[APPROVED]**
+
 - **`GradingPolicy`** defines the logical rule container (`scopeType`: `INSTITUTION` default, or `PROGRAM` / `COURSE` override).
 - **`GradingPolicyVersion`** holds the concrete, executable parameters.
   - While `status === 'DRAFT'`, Super Admin can edit weights, scales, rounding, and run simulations.
@@ -17,21 +18,21 @@
 
 ### 1.2 Configurable Parameters (`GradingPolicyVersion`)
 
-| Parameter | Type / Options | Purpose |
-| :--- | :--- | :--- |
-| `assessmentWeights[]` | `categoryId` + `weightPercentage` (`0..100`) + `dropLowestCount` | Defines percentage weight per Assessment Category |
-| `requireWeightsSumTo100` | `Boolean` (default `true`) | Enforces total weight (assessments + attendance if enabled) = `100.00%`; overrideable only if institution explicitly approves another model |
-| `roundingMode` | `HALF_UP` \| `HALF_EVEN` \| `FLOOR` \| `CEILING` | Explicit decimal rounding rule applied at final percentage (or configured step) |
-| `roundingPrecision` | `Int` (`0`, `1`, or `2`, default `2`) | Decimal places retained |
-| `missingMarkRule` | `ZERO` \| `PRORATE` \| `INCOMPLETE_FAIL` | Behavior when a student has `MISSING` marks (excused marks can be prorated cleanly) |
-| `passThresholdPercentage` | `Decimal(5,2)` | Minimum final percentage required to pass |
-| `attendanceEnabled` | `Boolean` (default `false`) | Whether attendance contributes points to final numeric score |
-| `attendanceWeightPercentage` | `Decimal(5,2)` (default `0.00`) | Weight of attendance when `attendanceEnabled = true` |
-| `attendanceLateWeight` | `Decimal(3,2)` (e.g. `0.50` or `1.00`) | Credit fraction assigned to `LATE` attendance status |
-| `attendanceExcusedAsPresent` | `Boolean` (default `true`) | Whether `EXCUSED` counts positively or is excluded from denominator |
-| `attendanceMinRequiredPercentage` | `Decimal(5,2)` nullable | Optional eligibility gate; if student falls below threshold, marks fail/ineligible flag |
-| `gpaScaleEnabled` | `Boolean` (default `false`) | Enables grade points (`gradePoints`) and GPA/CGPA computation |
-| `gradeScales[]` | `letterGrade`, `labelEn`, `labelAm`, `minPercentage`, `maxPercentage`, `gradePoints`, `isPassing` | Ordered grade boundaries |
+| Parameter                         | Type / Options                                                                                    | Purpose                                                                                                                                     |
+| :-------------------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| `assessmentWeights[]`             | `categoryId` + `weightPercentage` (`0..100`) + `dropLowestCount`                                  | Defines percentage weight per Assessment Category                                                                                           |
+| `requireWeightsSumTo100`          | `Boolean` (default `true`)                                                                        | Enforces total weight (assessments + attendance if enabled) = `100.00%`; overrideable only if institution explicitly approves another model |
+| `roundingMode`                    | `HALF_UP` \| `HALF_EVEN` \| `FLOOR` \| `CEILING`                                                  | Explicit decimal rounding rule applied at final percentage (or configured step)                                                             |
+| `roundingPrecision`               | `Int` (`0`, `1`, or `2`, default `2`)                                                             | Decimal places retained                                                                                                                     |
+| `missingMarkRule`                 | `ZERO` \| `PRORATE` \| `INCOMPLETE_FAIL`                                                          | Behavior when a student has `MISSING` marks (excused marks can be prorated cleanly)                                                         |
+| `passThresholdPercentage`         | `Decimal(5,2)`                                                                                    | Minimum final percentage required to pass                                                                                                   |
+| `attendanceEnabled`               | `Boolean` (default `false`)                                                                       | Whether attendance contributes points to final numeric score                                                                                |
+| `attendanceWeightPercentage`      | `Decimal(5,2)` (default `0.00`)                                                                   | Weight of attendance when `attendanceEnabled = true`                                                                                        |
+| `attendanceLateWeight`            | `Decimal(3,2)` (e.g. `0.50` or `1.00`)                                                            | Credit fraction assigned to `LATE` attendance status                                                                                        |
+| `attendanceExcusedAsPresent`      | `Boolean` (default `true`)                                                                        | Whether `EXCUSED` counts positively or is excluded from denominator                                                                         |
+| `attendanceMinRequiredPercentage` | `Decimal(5,2)` nullable                                                                           | Optional eligibility gate; if student falls below threshold, marks fail/ineligible flag                                                     |
+| `gpaScaleEnabled`                 | `Boolean` (default `false`)                                                                       | Enables grade points (`gradePoints`) and GPA/CGPA computation                                                                               |
+| `gradeScales[]`                   | `letterGrade`, `labelEn`, `labelAm`, `minPercentage`, `maxPercentage`, `gradePoints`, `isPassing` | Ordered grade boundaries                                                                                                                    |
 
 ---
 
@@ -43,7 +44,7 @@
 2. **Non-Negative Weights & Unique Categories:** Each `AssessmentCategory` appears at most once per `GradingPolicyVersion`, with `weightPercentage >= 0`.
 3. **Complete, Non-Overlapping Grade Scale:**
    - Sorted `GradeScale` ranges `[minPercentage, maxPercentage]` must cover `0.00` through `100.00` without gaps and without overlapping intervals.
-   - Example boundary convention: continuous intervals using half-open or explicit inclusive bounds evaluated deterministically in descending order (`score >= minPercentage && score <= maxPercentage`, e.g., `90.00–100.00`, `85.00–89.99` when precision = `2`, or exact threshold comparison against sorted `minPercentage` thresholds). *Exact boundary inclusiveness (`[min, nextMin)`) is stored cleanly by rounding `finalNumericScore` to `roundingPrecision` BEFORE matching against `minPercentage <= finalScore <= maxPercentage`.*
+   - Example boundary convention: continuous intervals using half-open or explicit inclusive bounds evaluated deterministically in descending order (`score >= minPercentage && score <= maxPercentage`, e.g., `90.00–100.00`, `85.00–89.99` when precision = `2`, or exact threshold comparison against sorted `minPercentage` thresholds). _Exact boundary inclusiveness (`[min, nextMin)`) is stored cleanly by rounding `finalNumericScore` to `roundingPrecision` BEFORE matching against `minPercentage <= finalScore <= maxPercentage`._
 4. **Pass Consistency:** Grade bands marked `isPassing = true` must align with `passThresholdPercentage` (no passing grade below threshold unless explicitly flagged).
 5. **Non-Empty Policy:** At least one assessment weight or attendance rule and at least one grade scale must exist.
 
@@ -54,6 +55,7 @@
 All calculations run on the NestJS backend using arbitrary-precision decimal arithmetic (e.g., `decimal.js`)—never native JS IEEE-754 floating point—to guarantee identical results across environments.
 
 ### Step-by-Step Algorithm
+
 1. **Collect Offering Assessments & Marks** for an `Enrollment`:
    - Group `Assessment`s in the `CourseOffering` by `categoryId`.
    - For each mark: verify `0 <= rawScore <= assessment.maxScore` and `courseOfferingId` match.
@@ -90,6 +92,7 @@ All calculations run on the NestJS backend using arbitrary-precision decimal ari
 > **Disclaimer:** The weights and scale below are **strictly illustrative** to demonstrate arithmetic precision and normalization. Enda Eyesus Gibi Gubae must configure and approve its actual rules in the Admin Grading Policy interface.
 
 **Illustrative Policy Settings:**
+
 - Assessment Weights: Assignment `10%`, Quiz `15%`, Midterm `25%`, Final Exam `50%` (Sum = `100%`)
 - Attendance Weight: `0%` (`attendanceEnabled = false`)
 - Missing Mark Rule: `ZERO` | Rounding: `HALF_UP`, precision `2` | Pass Threshold: `50.00%`
@@ -105,6 +108,7 @@ All calculations run on the NestJS backend using arbitrary-precision decimal ari
 ## 5. Policy Simulation Mode (Phase 6) **[APPROVED]**
 
 Before activating a `DRAFT` `GradingPolicyVersion`, Super Admin can run `POST /api/v1/grading-policies/:versionId/simulate`:
+
 - Accepts either synthetic test mark inputs OR a read-only replay against an existing `CourseOffering`.
 - Returns computed score distribution, grade counts (`A`, `B`, etc.), pass/fail rate, and edge-case warnings **without writing to `CourseResult`**.
 
@@ -124,6 +128,7 @@ stateDiagram-v2
 ```
 
 ### Workflow Invariants
+
 1. **Draft Isolation:** In `DRAFT`, `SUBMITTED`, `REJECTED`, and `APPROVED` states, `CourseResult` is **never visible** to students.
 2. **Freeze on Submit:** When Teacher calls `POST /course-offerings/:id/results/submit`:
    - All assessments and marks in that offering are locked (`Assessment.isLocked = true`).

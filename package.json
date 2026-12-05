@@ -1,0 +1,30 @@
+{
+  "name": "estudent-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enda Eyesus Gibi Gubae Course Management System (eStudent)",
+  "packageManager": "pnpm@12.24.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:api": "pnpm --filter @estudent/api dev",
+    "dev:web": "pnpm --filter @estudent/web dev",
+    "build": "pnpm --filter @estudent/contracts build && pnpm --filter @estudent/api build && pnpm --filter @estudent/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm --filter @estudent/contracts typecheck && pnpm --filter @estudent/api typecheck && pnpm --filter @estudent/web typecheck",
+    "test": "pnpm --filter @estudent/api test && pnpm --filter @estudent/web test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}\"",
+    "db:generate": "pnpm --filter @estudent/api prisma:generate",
+    "db:validate": "pnpm --filter @estudent/api prisma:validate",
+    "db:migrate": "pnpm --filter @estudent/api prisma:migrate",
+    "db:migrate:deploy": "pnpm --filter @estudent/api prisma:migrate:deploy",
+    "db:seed": "pnpm --filter @estudent/api prisma:seed"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}

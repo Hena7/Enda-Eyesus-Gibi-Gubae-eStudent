@@ -1,0 +1,37 @@
+# Dependencies & build outputs
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+apps/web/next-env.d.ts
+
+# Environment & local secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Database backups & exports (strictly forbidden in Git)
+*.sql
+!apps/api/prisma/migrations/**/*.sql
+*.sql.gz
+*.dump
+*.dump.age
+*.age
+*.bak
+backups/
+uploads/
+
+# Test artifacts & logs
+playwright-report/
+test-results/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db

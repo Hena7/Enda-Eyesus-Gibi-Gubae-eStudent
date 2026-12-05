@@ -1,0 +1,29 @@
+{
+  "app": {
+    "institution": "Enda Eyesus Gibi Gubae",
+    "name": "eStudent — Regular Curriculum Portal",
+    "tagline": "Unified academic portal for courses, attendance, assessments, and verified results.",
+    "phaseBadge": "Phase 2 — Foundation & Database Infrastructure"
+  },
+  "nav": {
+    "switchLanguage": "አማርኛ",
+    "targetLocale": "am"
+  },
+  "status": {
+    "title": "System Foundation Status",
+    "apiLabel": "API Health",
+    "checking": "Checking...",
+    "online": "Connected",
+    "offline": "Offline (API not running locally)"
+  },
+  "portals": {
+    "heading": "Role Portals",
+    "subtitle": "Authentication and role-specific workflows will be enabled in Phase 3.",
+    "adminTitle": "Super Admin",
+    "adminDesc": "Manage academic structure, students, teachers, grading policies, and result publication.",
+    "teacherTitle": "Teacher",
+    "teacherDesc": "Manage assigned courses, session attendance, assessments, marks, and submissions.",
+    "studentTitle": "Student",
+    "studentDesc": "Access enrolled courses, attendance summaries, and officially published results."
+  }
+}

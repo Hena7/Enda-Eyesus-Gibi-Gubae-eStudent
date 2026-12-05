@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: estudent-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: corepack enable && corepack prepare pnpm@12.24.0 --activate && pnpm install --frozen-lockfile && pnpm --filter @estudent/contracts build && pnpm --filter @estudent/api prisma:generate && pnpm --filter @estudent/api build
+    startCommand: pnpm --filter @estudent/api start
+    healthCheckPath: /api/v1/health/live
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: APP_NAME
+        value: eStudent API
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

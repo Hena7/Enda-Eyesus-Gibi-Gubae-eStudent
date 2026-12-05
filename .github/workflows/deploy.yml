@@ -1,0 +1,196 @@
+name: Deploy Pilot (Neon + Render + Cloudflare Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      seed_pilot_db:
+        description: 'Run fictional development seed on Neon pilot database (never use on real production data)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Workspace Quality & API Build
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://estudent:ci@localhost:5432/estudent?schema=public
+      DIRECT_URL: postgresql://estudent:ci@localhost:5432/estudent?schema=public
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate and validate Prisma schema
+        run: |
+          pnpm db:generate
+          pnpm db:validate
+
+      - name: Lint, Typecheck & Unit Tests
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+
+      - name: Build Contracts & API
+        run: |
+          pnpm --filter @estudent/contracts build
+          pnpm --filter @estudent/api build
+
+  migrate-database:
+    name: Migrate Neon PostgreSQL
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Neon configuration
+        id: check_neon
+        env:
+          NEON_DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$NEON_DIRECT_URL" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "### Neon PostgreSQL Migration Skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add GitHub Actions secrets \`NEON_DIRECT_URL\` and \`NEON_DATABASE_URL\` to enable automatic database migrations." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_neon.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        if: steps.check_neon.outputs.configured == 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js LTS
+        if: steps.check_neon.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        if: steps.check_neon.outputs.configured == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy Prisma migrations to Neon
+        if: steps.check_neon.outputs.configured == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL || secrets.NEON_DIRECT_URL }}
+          DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+        run: |
+          pnpm db:generate
+          pnpm db:migrate:deploy
+
+      - name: Seed fictional pilot dataset (manual opt-in only)
+        if: steps.check_neon.outputs.configured == 'true' && github.event_name == 'workflow_dispatch' && inputs.seed_pilot_db == true
+        env:
+          NODE_ENV: development
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL || secrets.NEON_DIRECT_URL }}
+          DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+        run: pnpm db:seed
+
+  deploy-api:
+    name: Trigger Render API Deploy
+    needs: migrate-database
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "### Render API Hook Not Configured" >> "$GITHUB_STEP_SUMMARY"
+            echo "Render auto-deploys from \`main\` when connected via \`render.yaml\`, or add secret \`RENDER_DEPLOY_HOOK_URL\` to trigger deploys only after DB migrations." >> "$GITHUB_STEP_SUMMARY"
+          else
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "### Render API Deploy Triggered" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy-web:
+    name: Build & Deploy Web to Cloudflare Pages
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Cloudflare configuration
+        id: check_cf
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "### Cloudflare Pages Deploy Skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add GitHub Actions secrets \`CLOUDFLARE_API_TOKEN\` and \`CLOUDFLARE_ACCOUNT_ID\` (plus variable \`NEXT_PUBLIC_API_BASE_URL\`) to deploy \`apps/web\`." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_cf.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        if: steps.check_cf.outputs.configured == 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js LTS
+        if: steps.check_cf.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        if: steps.check_cf.outputs.configured == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static Next.js frontend
+        if: steps.check_cf.outputs.configured == 'true'
+        env:
+          NEXT_PUBLIC_APP_NAME: eStudent
+          NEXT_PUBLIC_DEFAULT_LOCALE: am
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1' }}
+        run: |
+          pnpm --filter @estudent/contracts build
+          pnpm --filter @estudent/web build
+
+      - name: Ensure Cloudflare Pages project exists
+        if: steps.check_cf.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT_NAME: ${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'estudent-web' }}
+        run: npx --yes wrangler@4 pages project create "$PAGES_PROJECT_NAME" --production-branch=main || true
+
+      - name: Deploy static output to Cloudflare Pages
+        if: steps.check_cf.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'estudent-web' }} --branch=main

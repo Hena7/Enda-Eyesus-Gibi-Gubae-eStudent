@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-build:
+    name: Lint, Typecheck, Tests & Builds
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: estudent
+          POSTGRES_PASSWORD: estudent_ci_password
+          POSTGRES_DB: estudent_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U estudent -d estudent_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql://estudent:estudent_ci_password@localhost:5432/estudent_ci?schema=public
+      DIRECT_URL: postgresql://estudent:estudent_ci_password@localhost:5432/estudent_ci?schema=public
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate and validate Prisma client
+        run: |
+          pnpm db:generate
+          pnpm db:validate
+
+      - name: Apply migrations and run development seed against PostgreSQL
+        run: |
+          pnpm db:migrate:deploy
+          pnpm db:seed
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint workspace
+        run: pnpm lint
+
+      - name: TypeScript strict typecheck
+        run: pnpm typecheck
+
+      - name: Run unit and HTTP smoke tests
+        run: pnpm test && pnpm --filter @estudent/api test:e2e
+
+      - name: Build packages and applications
+        run: pnpm build
