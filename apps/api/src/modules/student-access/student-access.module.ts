@@ -15,6 +15,7 @@ import type {
   StudentTranscriptTermDto,
 } from '@estudent/contracts';
 import {
+  Body,
   Controller,
   ForbiddenException,
   Get,
@@ -23,6 +24,7 @@ import {
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
   Query,
   Res,
 } from '@nestjs/common';
@@ -41,8 +43,9 @@ import {
 import type { AuthenticatedUser } from '../../common/types/authenticated-user.type';
 import { renderTranscriptPdfBuffer } from '../../common/utils/pdf-document.util';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 import { CertificatesModule, CertificatesService } from '../certificates/certificates.module';
-import { StudentOfferingFilterQueryDto } from './student-access.dto';
+import { StudentOfferingFilterQueryDto, UpdateMyStudentProfileDto } from './student-access.dto';
 
 function formatTeacherDisplayName(
   title: string | null,
@@ -54,7 +57,10 @@ function formatTeacherDisplayName(
 
 @Injectable()
 export class StudentAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   private requireStudentProfile(actor: AuthenticatedUser) {
     if (!actor.studentProfile) {
@@ -87,6 +93,61 @@ export class StudentAccessService {
   async getMyProfile(actor: AuthenticatedUser) {
     const profile = this.requireStudentProfile(actor);
     return this.getStudentById(actor, profile.id);
+  }
+
+  async updateMyProfile(actor: AuthenticatedUser, dto: UpdateMyStudentProfileDto) {
+    const profile = this.requireStudentProfile(actor);
+
+    const normalizeOptional = (val: string | null | undefined): string | null | undefined => {
+      if (val === undefined) return undefined;
+      if (val === null) return null;
+      const trimmed = val.trim();
+      return trimmed.length > 0 ? trimmed : null;
+    };
+
+    const data = {
+      ...(dto.serviceDepartment !== undefined
+        ? { serviceDepartment: normalizeOptional(dto.serviceDepartment) }
+        : {}),
+      ...(dto.universityDepartment !== undefined
+        ? { universityDepartment: normalizeOptional(dto.universityDepartment) }
+        : {}),
+      ...(dto.studyYear !== undefined ? { studyYear: normalizeOptional(dto.studyYear) } : {}),
+      ...(dto.dormBlock !== undefined ? { dormBlock: normalizeOptional(dto.dormBlock) } : {}),
+      ...(dto.dormRoom !== undefined ? { dormRoom: normalizeOptional(dto.dormRoom) } : {}),
+      ...(dto.emergencyContactName !== undefined
+        ? { emergencyContactName: normalizeOptional(dto.emergencyContactName) }
+        : {}),
+      ...(dto.emergencyContactPhone !== undefined
+        ? { emergencyContactPhone: normalizeOptional(dto.emergencyContactPhone) }
+        : {}),
+    };
+
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.student.update({
+        where: { id: profile.id },
+        data,
+        include: {
+          currentProgram: { select: { id: true, code: true, nameEn: true, nameAm: true } },
+          currentAcademicLevel: { select: { id: true, code: true, nameEn: true, nameAm: true } },
+          currentClassGroup: { select: { id: true, code: true, nameEn: true, nameAm: true } },
+        },
+      });
+
+      await this.auditService.record(
+        {
+          actorUserId: actor.id,
+          actorRole: actor.roleCode,
+          action: 'STUDENT_SELF_PROFILE_UPDATED',
+          entityType: 'Student',
+          entityId: profile.id,
+          afterJson: data,
+        },
+        tx,
+      );
+
+      return updated;
+    });
   }
 
   async getMyDashboard(actor: AuthenticatedUser): Promise<StudentDashboardSummaryDto> {
@@ -729,6 +790,15 @@ export class StudentAccessController {
   @ApiOperation({ summary: 'Get authenticated student own profile' })
   getMyProfile(@CurrentUser() user: AuthenticatedUser) {
     return this.studentAccessService.getMyProfile(user);
+  }
+
+  @Roles('STUDENT')
+  @Patch('me/profile')
+  @ApiOperation({
+    summary: 'Update authenticated student campus, service division, and emergency contact details',
+  })
+  updateMyProfile(@CurrentUser() user: AuthenticatedUser, @Body() dto: UpdateMyStudentProfileDto) {
+    return this.studentAccessService.updateMyProfile(user, dto);
   }
 
   @Roles('STUDENT')

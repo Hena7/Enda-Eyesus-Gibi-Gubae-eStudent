@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 
 import { ApiHealthBadge } from '@/components/shared/api-health-badge';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Card } from '@/components/ui/card';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -17,12 +18,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <header className="border-b border-[#E5DFD3] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#702C36] font-semibold text-white"
-              aria-hidden="true"
-            >
-              eS
-            </div>
+            <BrandLogo size="md" />
             <div>
               <p className="text-xs font-medium tracking-wide text-[#59564F]">
                 {t('app.institution')}
@@ -50,39 +46,42 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </header>
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
-        <section className="space-y-4">
-          <span className="inline-block rounded-full border border-[#B08D48]/40 bg-white px-3 py-1 text-xs font-medium text-[#702C36]">
-            {t('app.phaseBadge')}
-          </span>
-          <h2 className="text-2xl font-bold tracking-tight text-[#242424] sm:text-4xl">
-            {t('app.institution')}
-          </h2>
-          <p className="max-w-2xl text-base text-[#59564F]">{t('app.tagline')}</p>
+        <section className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-4">
+            <span className="inline-block rounded-full border border-[#B08D48]/40 bg-white px-3 py-1 text-xs font-medium text-[#702C36]">
+              {t('app.phaseBadge')}
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#242424] sm:text-4xl">
+              {t('app.institution')}
+            </h2>
+            <p className="max-w-2xl text-base text-[#59564F]">{t('app.tagline')}</p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              href={`/${locale}/login/`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#702C36] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5B222B]"
-            >
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span>{t('nav.signIn')}</span>
-            </Link>
-            <Link
-              href={`/${locale}/activate/`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#242424] hover:border-[#702C36] hover:text-[#702C36]"
-            >
-              <KeyRound className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
-              <span>{t('nav.activateAccount')}</span>
-            </Link>
-            <Link
-              href={`/${locale}/verify/`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#242424] hover:border-[#702C36] hover:text-[#702C36]"
-            >
-              <ShieldCheck className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
-              <span>{t('nav.verifyCertificate')}</span>
-            </Link>
-            <ApiHealthBadge />
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href={`/${locale}/login/`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#702C36] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5B222B]"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <span>{t('nav.signIn')}</span>
+              </Link>
+              <Link
+                href={`/${locale}/activate/`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#242424] hover:border-[#702C36] hover:text-[#702C36]"
+              >
+                <KeyRound className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
+                <span>{t('nav.activateAccount')}</span>
+              </Link>
+              <Link
+                href={`/${locale}/verify/`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#242424] hover:border-[#702C36] hover:text-[#702C36]"
+              >
+                <ShieldCheck className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
+                <span>{t('nav.verifyCertificate')}</span>
+              </Link>
+              <ApiHealthBadge />
+            </div>
           </div>
+          <BrandLogo size="xl" className="hidden h-28 w-28 sm:block" />
         </section>
 
         <section aria-labelledby="portals-heading" className="space-y-4">

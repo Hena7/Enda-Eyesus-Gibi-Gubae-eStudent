@@ -319,6 +319,7 @@ function createPhase8PrismaMock() {
     isHealthy: () => Promise.resolve(true),
     onModuleInit: () => Promise.resolve(),
     onModuleDestroy: () => Promise.resolve(),
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn(db),
 
     auditLog: {
       create: () => Promise.resolve({ id: randomUUID() }),
@@ -365,6 +366,17 @@ function createPhase8PrismaMock() {
       findUnique: ({ where }: { where: { id: string } }) => {
         const st = students.find((s) => s.id === where.id);
         if (!st) return Promise.resolve(null);
+        return Promise.resolve({
+          ...st,
+          enrollments: enrollments.filter((e) => e.studentId === st.id && e.status === 'ENROLLED'),
+        });
+      },
+      update: ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        const st = must(
+          students.find((s) => s.id === where.id),
+          `student ${where.id}`,
+        );
+        Object.assign(st, data);
         return Promise.resolve({
           ...st,
           enrollments: enrollments.filter((e) => e.studentId === st.id && e.status === 'ENROLLED'),
@@ -1251,6 +1263,37 @@ describe('Phase 8 — Student Portal Self-Service & Communication (E2E)', () => 
       .set('Authorization', `Bearer ${student1Token}`)
       .expect(200);
     expect((profRes.body as StudentProfileDetailDto).studentCode).toBe('EEGG-2026-0801');
+
+    // Student edits own Gibi Gubae service division & university campus details
+    const patchProfRes = await request(app.getHttpServer())
+      .patch('/api/v1/me/profile')
+      .set('Authorization', `Bearer ${student1Token}`)
+      .send({
+        serviceDepartment: 'ትምህርት ክፍል',
+        universityDepartment: 'Animal Science',
+        studyYear: '1ኛ ዓመት',
+        dormBlock: 'A',
+        dormRoom: '101',
+      })
+      .expect(200);
+    const patchedProf = patchProfRes.body as StudentProfileDetailDto;
+    expect(patchedProf.serviceDepartment).toBe('ትምህርት ክፍል');
+    expect(patchedProf.universityDepartment).toBe('Animal Science');
+    expect(patchedProf.studyYear).toBe('1ኛ ዓመት');
+    expect(patchedProf.dormBlock).toBe('A');
+    expect(patchedProf.dormRoom).toBe('101');
+
+    // Mass assignment of studentCode/programId rejected cleanly (400) & Teacher cannot hit /me/profile (403)
+    await request(app.getHttpServer())
+      .patch('/api/v1/me/profile')
+      .set('Authorization', `Bearer ${student1Token}`)
+      .send({ studentCode: 'HACKED-0001' })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch('/api/v1/me/profile')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ dormBlock: 'B' })
+      .expect(403);
 
     const coursesRes = await request(app.getHttpServer())
       .get('/api/v1/me/courses')

@@ -22,6 +22,7 @@ describe('Phase 10 PWA & Public-Only Service Worker Policy', () => {
   it('permits caching strictly for public static assets and public landing/verify routes', () => {
     expect(isCacheablePublicAssetRequest('/_next/static/chunks/app.js', 'GET', false)).toBe(true);
     expect(isCacheablePublicAssetRequest('/icons/icon-192.png', 'GET', false)).toBe(true);
+    expect(isCacheablePublicAssetRequest('/images/logo.jpg', 'GET', false)).toBe(true);
     expect(isCacheablePublicAssetRequest('/manifest.webmanifest', 'GET', false)).toBe(true);
     expect(isCacheablePublicAssetRequest('/am/', 'GET', false)).toBe(true);
     expect(isCacheablePublicAssetRequest('/en/', 'GET', false)).toBe(true);

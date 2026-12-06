@@ -61,6 +61,21 @@ export function resolvePdfFonts(): FontPaths {
   };
 }
 
+function findLogoFile(): string | null {
+  const candidates = [
+    path.resolve(__dirname, '../../../assets/images/logo.jpg'),
+    path.resolve(__dirname, '../../../../assets/images/logo.jpg'),
+    path.resolve(process.cwd(), 'assets/images/logo.jpg'),
+    path.resolve(process.cwd(), 'apps/api/assets/images/logo.jpg'),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 export function splitMixedScriptRuns(text: string): Array<{ text: string; isEthiopic: boolean }> {
   if (!text) return [{ text: '', isEthiopic: false }];
   const parts = text.split(ETHIOPIC_BLOCK_RE).filter((p) => p.length > 0);
@@ -145,6 +160,10 @@ export async function renderTranscriptPdfBuffer(
 
   // Header band
   doc.rect(44, 40, 507, 4).fill('#702C36');
+  const logoPath = findLogoFile();
+  if (logoPath) {
+    doc.image(logoPath, 508, 48, { fit: [42, 42] });
+  }
   writeBilingualLine(doc, 'እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — Official Academic Transcript', 44, 54, {
     bold: true,
     fontSize: 13,
@@ -271,6 +290,11 @@ export async function renderCertificatePdfBuffer(input: CertificatePdfInput): Pr
     .rect(32, 32, pageWidth - 64, pageHeight - 64)
     .lineWidth(1)
     .stroke('#B08D48');
+
+  const logoPath = findLogoFile();
+  if (logoPath) {
+    doc.image(logoPath, 56, 48, { fit: [54, 54] });
+  }
 
   writeBilingualLine(doc, 'እንዳ ኢየሱስ ግቢ ጉባኤ eStudent', 60, 62, {
     bold: true,

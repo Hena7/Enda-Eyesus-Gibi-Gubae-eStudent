@@ -80,6 +80,11 @@ export interface CreateStudentInput {
   email?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
+  serviceDepartment?: string;
+  universityDepartment?: string;
+  studyYear?: string;
+  dormBlock?: string;
+  dormRoom?: string;
   admissionDate: string;
   programId?: string;
   academicLevelId?: string;
@@ -119,6 +124,11 @@ export class PeopleService {
       email: row.email,
       emergencyContactName: row.emergencyContactName,
       emergencyContactPhone: row.emergencyContactPhone,
+      serviceDepartment: row.serviceDepartment,
+      universityDepartment: row.universityDepartment,
+      studyYear: row.studyYear,
+      dormBlock: row.dormBlock,
+      dormRoom: row.dormRoom,
       admissionDate: row.admissionDate.toISOString().slice(0, 10),
       enrollmentStatus: row.enrollmentStatus,
       currentProgramId: row.currentProgramId,
@@ -228,6 +238,11 @@ export class PeopleService {
         emergencyContactPhone: dto.emergencyContactPhone
           ? normalizeIdentifier(dto.emergencyContactPhone)
           : null,
+        serviceDepartment: dto.serviceDepartment?.trim() || null,
+        universityDepartment: dto.universityDepartment?.trim() || null,
+        studyYear: dto.studyYear?.trim() || null,
+        dormBlock: dto.dormBlock?.trim() || null,
+        dormRoom: dto.dormRoom?.trim() || null,
         admissionDate,
         enrollmentStatus: StudentEnrollmentStatus.ACTIVE,
         currentProgramId: dto.programId ?? null,
@@ -383,6 +398,15 @@ export class PeopleService {
             ...(dto.emergencyContactPhone !== undefined
               ? { emergencyContactPhone: normalizeIdentifier(dto.emergencyContactPhone) }
               : {}),
+            ...(dto.serviceDepartment !== undefined
+              ? { serviceDepartment: dto.serviceDepartment.trim() || null }
+              : {}),
+            ...(dto.universityDepartment !== undefined
+              ? { universityDepartment: dto.universityDepartment.trim() || null }
+              : {}),
+            ...(dto.studyYear !== undefined ? { studyYear: dto.studyYear.trim() || null } : {}),
+            ...(dto.dormBlock !== undefined ? { dormBlock: dto.dormBlock.trim() || null } : {}),
+            ...(dto.dormRoom !== undefined ? { dormRoom: dto.dormRoom.trim() || null } : {}),
             ...(dto.enrollmentStatus !== undefined
               ? { enrollmentStatus: dto.enrollmentStatus }
               : {}),

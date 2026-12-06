@@ -445,6 +445,11 @@ model Student {
   email                  String?                  @db.VarChar(255)
   emergencyContactName   String?                  @map("emergency_contact_name") @db.VarChar(150)
   emergencyContactPhone  String?                  @map("emergency_contact_phone") @db.VarChar(32)
+  serviceDepartment      String?                  @map("service_department") @db.VarChar(120)
+  universityDepartment   String?                  @map("university_department") @db.VarChar(150)
+  studyYear              String?                  @map("study_year") @db.VarChar(60)
+  dormBlock              String?                  @map("dorm_block") @db.VarChar(40)
+  dormRoom               String?                  @map("dorm_room") @db.VarChar(40)
   photoObjectKey         String?                  @map("photo_object_key") @db.VarChar(255)
   admissionDate          DateTime                 @map("admission_date") @db.Date
   enrollmentStatus       StudentEnrollmentStatus  @default(ACTIVE) @map("enrollment_status")

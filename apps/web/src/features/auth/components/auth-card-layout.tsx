@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Card } from '@/components/ui/card';
 
 export function AuthCardLayout({
@@ -24,12 +25,7 @@ export function AuthCardLayout({
       <header className="border-b border-[#E5DFD3] bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href={`/${locale}/`} className="flex items-center gap-3">
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#702C36] text-sm font-semibold text-white"
-              aria-hidden="true"
-            >
-              eS
-            </div>
+            <BrandLogo size="sm" />
             <div>
               <p className="text-sm font-semibold text-[#702C36]">{t('app.brandName')}</p>
             </div>
@@ -46,7 +42,8 @@ export function AuthCardLayout({
 
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         <Card className="w-full max-w-md space-y-6 border-t-4 border-t-[#702C36] p-6 sm:p-8">
-          <div className="space-y-1.5 text-center">
+          <div className="flex flex-col items-center space-y-2 text-center">
+            <BrandLogo size="lg" />
             <h1 className="text-2xl font-bold text-[#242424]">{title}</h1>
             <p className="text-sm text-[#59564F]">{subtitle}</p>
           </div>

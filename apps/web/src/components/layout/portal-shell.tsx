@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/auth-provider';
 import { apiRequest } from '@/lib/api-client';
@@ -116,12 +117,7 @@ export function PortalShell({
             </button>
 
             <div className="flex min-w-0 items-center gap-2.5">
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#B08D48]/50 bg-[#702C36] text-sm font-semibold text-white"
-                aria-hidden="true"
-              >
-                eS
-              </div>
+              <BrandLogo size="sm" />
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-[#702C36] sm:text-sm">
                   {t('app.brandName')}

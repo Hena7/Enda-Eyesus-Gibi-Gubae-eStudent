@@ -17,7 +17,12 @@ const PRIVATE_PATH_SEGMENTS = [
   '/grading-policies',
 ] as const;
 
-const PUBLIC_STATIC_PREFIXES = ['/_next/static/', '/icons/', '/manifest.webmanifest'] as const;
+const PUBLIC_STATIC_PREFIXES = [
+  '/_next/static/',
+  '/icons/',
+  '/images/',
+  '/manifest.webmanifest',
+] as const;
 
 const PUBLIC_EXACT_PAGES = new Set([
   '/',

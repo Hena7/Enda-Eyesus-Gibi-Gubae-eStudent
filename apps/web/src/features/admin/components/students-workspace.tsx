@@ -5,6 +5,9 @@ import {
   ACADEMIC_HISTORY_STATUSES,
   GENDERS,
   STUDENT_ENROLLMENT_STATUSES,
+  STUDENT_SERVICE_DEPARTMENT_OPTIONS,
+  STUDENT_STUDY_YEAR_OPTIONS,
+  STUDENT_UNIVERSITY_DEPARTMENT_OPTIONS,
   type AcademicHistoryAction,
   type AcademicHistoryStatus,
   type AcademicLevelDto,
@@ -86,6 +89,11 @@ export function StudentsWorkspace() {
   const [email, setEmail] = useState('');
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
+  const [serviceDepartment, setServiceDepartment] = useState('');
+  const [universityDepartment, setUniversityDepartment] = useState('');
+  const [studyYear, setStudyYear] = useState('');
+  const [dormBlock, setDormBlock] = useState('');
+  const [dormRoom, setDormRoom] = useState('');
   const [programId, setProgramId] = useState('');
   const [academicLevelId, setAcademicLevelId] = useState('');
   const [classGroupId, setClassGroupId] = useState('');
@@ -189,6 +197,11 @@ export function StudentsWorkspace() {
     setEmail('');
     setEmergencyContactName('');
     setEmergencyContactPhone('');
+    setServiceDepartment('');
+    setUniversityDepartment('');
+    setStudyYear('');
+    setDormBlock('');
+    setDormRoom('');
     setProgramId('');
     setAcademicLevelId('');
     setClassGroupId('');
@@ -213,6 +226,11 @@ export function StudentsWorkspace() {
     setEmail(s.email ?? '');
     setEmergencyContactName(s.emergencyContactName ?? '');
     setEmergencyContactPhone(s.emergencyContactPhone ?? '');
+    setServiceDepartment(s.serviceDepartment ?? '');
+    setUniversityDepartment(s.universityDepartment ?? '');
+    setStudyYear(s.studyYear ?? '');
+    setDormBlock(s.dormBlock ?? '');
+    setDormRoom(s.dormRoom ?? '');
     setProgramId(s.currentProgramId ?? '');
     setAcademicLevelId(s.currentAcademicLevelId ?? '');
     setClassGroupId(s.currentClassGroupId ?? '');
@@ -240,6 +258,13 @@ export function StudentsWorkspace() {
         ...(emergencyContactPhone.trim()
           ? { emergencyContactPhone: emergencyContactPhone.trim() }
           : {}),
+        ...(serviceDepartment.trim() ? { serviceDepartment: serviceDepartment.trim() } : {}),
+        ...(universityDepartment.trim()
+          ? { universityDepartment: universityDepartment.trim() }
+          : {}),
+        ...(studyYear.trim() ? { studyYear: studyYear.trim() } : {}),
+        ...(dormBlock.trim() ? { dormBlock: dormBlock.trim() } : {}),
+        ...(dormRoom.trim() ? { dormRoom: dormRoom.trim() } : {}),
         ...(programId ? { programId } : {}),
         ...(academicLevelId ? { academicLevelId } : {}),
         ...(classGroupId ? { classGroupId } : {}),
@@ -713,6 +738,71 @@ export function StudentsWorkspace() {
               placeholder="Emergency Contact Phone (opt.)"
               className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
             />
+            <select
+              aria-label="Service Division"
+              value={serviceDepartment}
+              onChange={(e) => {
+                setServiceDepartment(e.target.value);
+              }}
+              className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
+            >
+              <option value="">የአገልግሎት ክፍል / Service Division (opt.)...</option>
+              {STUDENT_SERVICE_DEPARTMENT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {isAm ? opt.labelAm : opt.labelEn}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Academic Department"
+              value={universityDepartment}
+              onChange={(e) => {
+                setUniversityDepartment(e.target.value);
+              }}
+              className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
+            >
+              <option value="">የትምህርት ክፍል / Department (opt.)...</option>
+              {STUDENT_UNIVERSITY_DEPARTMENT_OPTIONS.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Year of Study"
+              value={studyYear}
+              onChange={(e) => {
+                setStudyYear(e.target.value);
+              }}
+              className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
+            >
+              <option value="">የትምህርት ዓመት / Study Year (opt.)...</option>
+              {STUDENT_STUDY_YEAR_OPTIONS.map((yr) => (
+                <option key={yr.value} value={yr.value}>
+                  {isAm ? yr.labelAm : yr.labelEn}
+                </option>
+              ))}
+            </select>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={dormBlock}
+                onChange={(e) => {
+                  setDormBlock(e.target.value);
+                }}
+                placeholder="ዶርም ብሎክ / Dorm Block"
+                className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
+              />
+              <input
+                type="text"
+                value={dormRoom}
+                onChange={(e) => {
+                  setDormRoom(e.target.value);
+                }}
+                placeholder="የክፍል ቁጥር / Room #"
+                className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
+              />
+            </div>
 
             <div className="sm:col-span-2 flex justify-end">
               <Button type="submit" disabled={saveStudentMutation.isPending}>
@@ -865,6 +955,20 @@ export function StudentsWorkspace() {
                           .filter(Boolean)
                           .join(' • ') || '—'}
                       </div>
+                      {s.serviceDepartment || s.universityDepartment || s.dormBlock ? (
+                        <div className="mt-0.5 text-[11px] text-[#702C36]">
+                          {[
+                            s.serviceDepartment,
+                            s.universityDepartment,
+                            s.studyYear,
+                            s.dormBlock || s.dormRoom
+                              ? `Dorm ${s.dormBlock ?? ''}${s.dormRoom ? `-${s.dormRoom}` : ''}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </div>
+                      ) : null}
                     </td>
                     <td className="px-3 py-2.5">
                       <span

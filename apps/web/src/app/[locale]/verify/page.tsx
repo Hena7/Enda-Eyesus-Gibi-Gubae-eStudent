@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { apiRequest } from '@/lib/api-client';
@@ -44,12 +45,15 @@ export default function PublicVerifyCertificatePage() {
     <div className="min-h-screen bg-[#F8F6F0] px-4 py-10 text-[#242424]">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-[#702C36]">{t('app.brandName')}</p>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#242424]">
-              <ShieldCheck className="h-6 w-6 text-[#702C36]" aria-hidden="true" />
-              {tv('title')}
-            </h1>
+          <div className="flex items-center gap-3">
+            <BrandLogo size="md" />
+            <div>
+              <p className="text-sm font-semibold text-[#702C36]">{t('app.brandName')}</p>
+              <h1 className="flex items-center gap-2 text-2xl font-bold text-[#242424]">
+                <ShieldCheck className="h-6 w-6 text-[#702C36]" aria-hidden="true" />
+                {tv('title')}
+              </h1>
+            </div>
           </div>
           <Link
             href={`/${locale}/`}

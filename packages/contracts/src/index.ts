@@ -464,6 +464,11 @@ export interface StudentDetailDto {
   email: string | null;
   emergencyContactName: string | null;
   emergencyContactPhone: string | null;
+  serviceDepartment: string | null;
+  universityDepartment: string | null;
+  studyYear: string | null;
+  dormBlock: string | null;
+  dormRoom: string | null;
   admissionDate: string;
   enrollmentStatus: StudentEnrollmentStatus;
   currentProgramId: string | null;
@@ -1103,12 +1108,117 @@ export interface StudentProfileDetailDto {
   email: string | null;
   emergencyContactName: string | null;
   emergencyContactPhone: string | null;
+  serviceDepartment: string | null;
+  universityDepartment: string | null;
+  studyYear: string | null;
+  dormBlock: string | null;
+  dormRoom: string | null;
   admissionDate: string;
   enrollmentStatus: StudentEnrollmentStatus;
   currentProgram: { id: string; code: string; nameEn: string; nameAm: string } | null;
   currentAcademicLevel: { id: string; code: string; nameEn: string; nameAm: string } | null;
   currentClassGroup: { id: string; code: string; nameEn: string; nameAm: string } | null;
 }
+
+export interface UpdateMyStudentProfileRequest {
+  serviceDepartment?: string | null;
+  universityDepartment?: string | null;
+  studyYear?: string | null;
+  dormBlock?: string | null;
+  dormRoom?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
+}
+
+export interface BilingualChoiceOption {
+  value: string;
+  labelAm: string;
+  labelEn: string;
+}
+
+export const STUDENT_SERVICE_DEPARTMENT_OPTIONS: readonly BilingualChoiceOption[] = [
+  { value: 'ትምህርት ክፍል', labelAm: 'ትምህርት ክፍል', labelEn: 'Education Division (ትምህርት ክፍል)' },
+  { value: 'መዝሙር ክፍል', labelAm: 'መዝሙር ክፍል', labelEn: 'Hymn & Choir Division (መዝሙር ክፍል)' },
+  {
+    value: 'ልማትና ረድኤት ክፍል',
+    labelAm: 'ልማትና ረድኤት ክፍል',
+    labelEn: 'Development & Charity Division (ልማትና ረድኤት ክፍል)',
+  },
+  {
+    value: 'አባላት ጉዳይ ክፍል',
+    labelAm: 'አባላት ጉዳይ ክፍል',
+    labelEn: 'Member Affairs Division (አባላት ጉዳይ ክፍል)',
+  },
+  {
+    value: 'ግንኙነትና ሚዲያ ክፍል',
+    labelAm: 'ግንኙነትና ሚዲያ ክፍል',
+    labelEn: 'Media & Public Relations (ግንኙነትና ሚዲያ ክፍል)',
+  },
+  {
+    value: 'ንብረትና ሂሳብ ክፍል',
+    labelAm: 'ንብረትና ሂሳብ ክፍል',
+    labelEn: 'Finance & Property Division (ንብረትና ሂሳብ ክፍል)',
+  },
+  {
+    value: 'ኪነ ጥበብ ክፍል',
+    labelAm: 'ኪነ ጥበብ ክፍል',
+    labelEn: 'Literature & Arts Division (ኪነ ጥበብ ክፍል)',
+  },
+  {
+    value: 'ምክርና አመራር ክፍል',
+    labelAm: 'ምክርና አመራር ክፍል',
+    labelEn: 'Counseling & Guidance (ምክርና አመራር ክፍል)',
+  },
+] as const;
+
+export const STUDENT_UNIVERSITY_DEPARTMENT_OPTIONS: readonly string[] = [
+  'Accounting and Finance',
+  'Agricultural Economics',
+  'Animal Science',
+  'Architecture',
+  'Biology',
+  'Biomedical Engineering',
+  'Chemical Engineering',
+  'Chemistry',
+  'Civil Engineering',
+  'Computer Science',
+  'Construction Technology and Management',
+  'Economics',
+  'Electrical and Computer Engineering',
+  'English Language and Literature',
+  'Environmental Science',
+  'Geology',
+  'Information Systems',
+  'Information Technology',
+  'Law',
+  'Management',
+  'Mathematics',
+  'Mechanical Engineering',
+  'Medicine',
+  'Midwifery',
+  'Natural Resource Management',
+  'Nursing',
+  'Pharmacy',
+  'Physics',
+  'Plant Science',
+  'Psychology',
+  'Public Health',
+  'Sociology',
+  'Software Engineering',
+  'Statistics',
+  'Veterinary Medicine',
+] as const;
+
+export const STUDENT_STUDY_YEAR_OPTIONS: readonly BilingualChoiceOption[] = [
+  { value: '1ኛ ዓመት', labelAm: '1ኛ ዓመት', labelEn: '1st Year (1ኛ ዓመት)' },
+  { value: '2ኛ ዓመት', labelAm: '2ኛ ዓመት', labelEn: '2nd Year (2ኛ ዓመት)' },
+  { value: '3ኛ ዓመት', labelAm: '3ኛ ዓመት', labelEn: '3rd Year (3ኛ ዓመት)' },
+  { value: '4ኛ ዓመት', labelAm: '4ኛ ዓመት', labelEn: '4th Year (4ኛ ዓመት)' },
+  { value: '5ኛ ዓመት', labelAm: '5ኛ ዓመት', labelEn: '5th Year (5ኛ ዓመት)' },
+  { value: '6ኛ ዓመት', labelAm: '6ኛ ዓመት', labelEn: '6th Year (6ኛ ዓመት)' },
+  { value: '7ኛ ዓመት', labelAm: '7ኛ ዓመት', labelEn: '7th Year (7ኛ ዓመት)' },
+  { value: 'ድህረ ምረቃ', labelAm: 'ድህረ ምረቃ', labelEn: 'Postgraduate (ድህረ ምረቃ)' },
+] as const;
 
 export interface StudentCourseAttendanceSummaryDto {
   enrollmentId: string;
