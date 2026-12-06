@@ -14,13 +14,40 @@ async function bootstrap(): Promise<void> {
   const configService = app.get<ConfigService<EnvConfig, true>>(ConfigService);
 
   app.set('trust proxy', 1);
+  app.enableShutdownHooks();
   app.use(cookieParser());
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      frameguard: { action: 'deny' },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      noSniff: true,
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          fontSrc: ["'self'", 'data:'],
+          objectSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+          baseUri: ["'self'"],
+        },
+      },
     }),
   );
   app.setGlobalPrefix('api/v1');
+  app.use(
+    '/api/v1',
+    (
+      _req: unknown,
+      res: { setHeader: (name: string, value: string) => void },
+      next: () => void,
+    ) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    },
+  );
 
   const allowedOrigins = configService.get('CORS_ALLOWED_ORIGINS', { infer: true });
   app.enableCors({

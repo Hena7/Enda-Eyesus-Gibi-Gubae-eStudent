@@ -94,6 +94,12 @@ export function PortalShell({
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F8F6F0] text-[#242424]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#702C36] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        {t('nav.skipToContent')}
+      </a>
       <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -237,7 +243,9 @@ export function PortalShell({
           </div>
         ) : null}
 
-        <main className="min-w-0 flex-1 space-y-6 pb-20 lg:pb-6">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 space-y-6 pb-20 lg:pb-6">
+          {children}
+        </main>
       </div>
 
       {mobileBottomNavItems && mobileBottomNavItems.length > 0 ? (

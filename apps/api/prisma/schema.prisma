@@ -789,6 +789,7 @@ model StudentAssessmentMark {
   @@unique([enrollmentId, assessmentId])
   @@index([assessmentId])
   @@index([enrollmentId])
+  @@index([courseOfferingId, enrollmentId])
   @@map("student_assessment_marks")
 }
 
@@ -834,6 +835,7 @@ model AttendanceRecord {
   @@unique([enrollmentId, attendanceSessionId])
   @@index([attendanceSessionId])
   @@index([enrollmentId, status])
+  @@index([courseOfferingId, enrollmentId])
   @@map("attendance_records")
 }
 
