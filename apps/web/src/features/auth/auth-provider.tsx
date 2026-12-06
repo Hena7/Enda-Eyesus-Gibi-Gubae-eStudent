@@ -81,6 +81,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(null);
       setUser(null);
       queryClient.clear();
+      if (
+        typeof navigator !== 'undefined' &&
+        'serviceWorker' in navigator &&
+        navigator.serviceWorker.controller
+      ) {
+        navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_PRIVATE_STATE' });
+      }
     }
   }, [queryClient]);
 

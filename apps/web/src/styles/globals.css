@@ -36,5 +36,20 @@
     min-height: 100vh;
     background-color: var(--surface-ivory);
     color: var(--text-charcoal);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-burgundy);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background-color: #ffffff;
   }
 }

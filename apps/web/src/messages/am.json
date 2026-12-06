@@ -4,7 +4,7 @@
     "institution": "እንዳ ኢየሱስ ግቢ ጉባኤ",
     "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — መደበኛ ሥርዓተ ትምህርት",
     "tagline": "ለመደበኛ የትምህርት አስተዳደር፣ ክትትል፣ ምዘና እና የውጤት አገልግሎት የተዘጋጀ ፖርታል።",
-    "phaseBadge": "ምዕራፍ 9 — ሪፖርቶች፣ የምስክር ወረቀቶች እና PDF"
+    "phaseBadge": "ምዕራፍ 10 — ባለ ሁለት ቋንቋ UI/UX እና PWA"
   },
   "nav": {
     "switchLanguage": "English",
@@ -31,6 +31,9 @@
     "announcements": "ማስታወቂያዎች",
     "notifications": "ማሳወቂያዎች",
     "verifyCertificate": "የምስክር ወረቀት ማረጋገጫ",
+    "collapseSidebar": "የጎን መምረጫ አጥብብ",
+    "expandSidebar": "የጎን መምረጫ ዘርጋ",
+    "toggleNavigation": "ማውጫ ክፈት/ዝጋ",
     "profile": "መገለጫዬ",
     "settings": "ቅንብሮች"
   },

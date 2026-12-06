@@ -4,7 +4,7 @@
     "institution": "Enda Eyesus Gibi Gubae",
     "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — Regular Curriculum Portal",
     "tagline": "Unified academic portal for courses, attendance, assessments, and verified results.",
-    "phaseBadge": "Phase 9 — Institutional Reports, Certificates & Bilingual PDFs"
+    "phaseBadge": "Phase 10 — Bilingual Design System & Public-Only PWA"
   },
   "nav": {
     "switchLanguage": "አማርኛ",
@@ -31,6 +31,9 @@
     "announcements": "Announcements",
     "notifications": "Notifications",
     "verifyCertificate": "Verify Certificate",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "toggleNavigation": "Toggle navigation",
     "profile": "My Profile",
     "settings": "Settings"
   },

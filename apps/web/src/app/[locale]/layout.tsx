@@ -3,6 +3,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { PwaRegistrar } from '@/components/shared/pwa-registrar';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { routing } from '@/i18n/routing';
 import { QueryProvider } from '@/providers/query-provider';
@@ -32,6 +33,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <QueryProvider>
+            <PwaRegistrar />
             <AuthProvider>{children}</AuthProvider>
           </QueryProvider>
         </NextIntlClientProvider>
