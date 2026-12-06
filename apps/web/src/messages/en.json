@@ -4,7 +4,7 @@
     "institution": "Enda Eyesus Gibi Gubae",
     "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — Regular Curriculum Portal",
     "tagline": "Unified academic portal for courses, attendance, assessments, and verified results.",
-    "phaseBadge": "Phase 8 — Student Portal & Academic Self-Service"
+    "phaseBadge": "Phase 9 — Institutional Reports, Certificates & Bilingual PDFs"
   },
   "nav": {
     "switchLanguage": "አማርኛ",
@@ -30,6 +30,7 @@
     "certificates": "Certificates",
     "announcements": "Announcements",
     "notifications": "Notifications",
+    "verifyCertificate": "Verify Certificate",
     "profile": "My Profile",
     "settings": "Settings"
   },
@@ -144,6 +145,17 @@
     "revisionApply": "Apply Audited Revision",
     "revisionHistory": "Immutable Revision History",
     "frozenMarksHeader": "Frozen Assessment Marks",
+    "reportsTitle": "Institutional Reports & Safe Exports",
+    "reportsSubtitle": "Generate institutional summaries and download formula-safe CSV, Excel, or Ethiopic-embedded PDFs.",
+    "certificatesTitle": "Certificate Templates & Issued Awards",
+    "certificatesSubtitle": "Configure bilingual templates, issue immutable award snapshots, and revoke invalid certificates.",
+    "createTemplate": "Create Certificate Template",
+    "issueCertificate": "Issue Certificate",
+    "revokeCertificate": "Revoke Certificate",
+    "revokeReasonLabel": "Revocation Reason (min 3 chars)",
+    "announcementsTitle": "Institutional & Cohort Announcements",
+    "announcementsSubtitle": "Publish role- or cohort-targeted bilingual notices and send in-app alerts.",
+    "createAnnouncement": "Publish Announcement",
     "createPolicy": "Create Grading Policy",
     "activateVersion": "Activate Policy Version",
     "cloneDraft": "Clone as New Draft",
@@ -280,7 +292,17 @@
     "markAllRead": "Mark All Read",
     "allCoursesFilter": "All Courses",
     "unreadOnly": "Unread only",
-    "viewBreakdown": "Score Breakdown"
+    "viewBreakdown": "Score Breakdown",
+    "downloadPdf": "Download PDF"
+  },
+  "verify": {
+    "title": "Public Certificate Verification",
+    "subtitle": "Verify an official እንዳ ኢየሱስ ግቢ ጉባኤ eStudent certificate using its certificate number or verification token.",
+    "inputLabel": "Certificate Number or Verification Token",
+    "verifyButton": "Verify Certificate",
+    "validStatus": "Verified Valid Certificate",
+    "revokedStatus": "Revoked Certificate",
+    "notFound": "No matching certificate was found."
   },
   "common": {
     "loading": "Loading...",

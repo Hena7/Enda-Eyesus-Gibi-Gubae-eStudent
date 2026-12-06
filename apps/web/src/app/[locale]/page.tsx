@@ -74,6 +74,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <KeyRound className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
               <span>{t('nav.activateAccount')}</span>
             </Link>
+            <Link
+              href={`/${locale}/verify/`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#242424] hover:border-[#702C36] hover:text-[#702C36]"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#702C36]" aria-hidden="true" />
+              <span>{t('nav.verifyCertificate')}</span>
+            </Link>
             <ApiHealthBadge />
           </div>
         </section>

@@ -12,11 +12,13 @@ import { PermissionsGuard } from './modules/access-control/permissions.guard';
 import { RolesGuard } from './modules/access-control/roles.guard';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CertificatesModule } from './modules/certificates/certificates.module';
 import { CommunicationModule } from './modules/communication/communication.module';
 import { CourseDeliveryModule } from './modules/course-delivery/course-delivery.module';
 import { GradingModule } from './modules/grading/grading.module';
 import { HealthModule } from './modules/health/health.module';
 import { PeopleModule } from './modules/people/people.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { ResultsModule } from './modules/results/results.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StudentAccessModule } from './modules/student-access/student-access.module';
@@ -56,6 +58,8 @@ import { UsersModule } from './modules/users/users.module';
     ResultsModule,
     StudentAccessModule,
     CommunicationModule,
+    ReportsModule,
+    CertificatesModule,
     HealthModule,
   ],
   providers: [

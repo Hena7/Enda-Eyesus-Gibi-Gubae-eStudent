@@ -2,10 +2,13 @@
 
 import {
   Award,
+  BarChart3,
   BookCopy,
+  FileBadge,
   FileClock,
   GraduationCap,
   Layers,
+  Megaphone,
   Scale,
   Settings,
   UserCheck,
@@ -60,6 +63,21 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             href: `/${locale}/admin/results/`,
             label: t('nav.results'),
             icon: <Award className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/reports/`,
+            label: t('nav.reports'),
+            icon: <BarChart3 className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/certificates/`,
+            label: t('nav.certificates'),
+            icon: <FileBadge className="h-4 w-4" aria-hidden="true" />,
+          },
+          {
+            href: `/${locale}/admin/announcements/`,
+            label: t('nav.announcements'),
+            icon: <Megaphone className="h-4 w-4" aria-hidden="true" />,
           },
           {
             href: `/${locale}/admin/audit/`,

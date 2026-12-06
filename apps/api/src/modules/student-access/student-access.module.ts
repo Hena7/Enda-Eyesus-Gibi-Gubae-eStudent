@@ -21,11 +21,15 @@ import {
   Injectable,
   Module,
   NotFoundException,
+  Param,
+  ParseUUIDPipe,
   Query,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AttendanceStatus } from '@prisma/client';
 import Decimal from 'decimal.js';
+import type { Response } from 'express';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -35,7 +39,9 @@ import {
   PaginationQueryDto,
 } from '../../common/dto/pagination-query.dto';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user.type';
+import { renderTranscriptPdfBuffer } from '../../common/utils/pdf-document.util';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { CertificatesModule, CertificatesService } from '../certificates/certificates.module';
 import { StudentOfferingFilterQueryDto } from './student-access.dto';
 
 function formatTeacherDisplayName(
@@ -706,7 +712,10 @@ export class StudentAccessService {
 @ApiBearerAuth()
 @Controller()
 export class StudentAccessController {
-  constructor(private readonly studentAccessService: StudentAccessService) {}
+  constructor(
+    private readonly studentAccessService: StudentAccessService,
+    private readonly certificatesService: CertificatesService,
+  ) {}
 
   @Roles('STUDENT')
   @Get('me/dashboard')
@@ -782,14 +791,51 @@ export class StudentAccessController {
   }
 
   @Roles('STUDENT')
+  @Get('me/transcript/pdf')
+  @ApiOperation({ summary: 'Download official student transcript PDF from PUBLISHED results' })
+  async getMyTranscriptPdf(
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ): Promise<void> {
+    const transcript = await this.studentAccessService.getMyTranscript(user);
+    const pdfBuffer = await renderTranscriptPdfBuffer(transcript);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="transcript-${transcript.student.studentCode}.pdf"`,
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(pdfBuffer);
+  }
+
+  @Roles('STUDENT')
   @Get('me/certificates')
   @ApiOperation({ summary: 'List certificates issued to the authenticated student' })
   getMyCertificates(@CurrentUser() user: AuthenticatedUser): Promise<StudentCertificateDto[]> {
     return this.studentAccessService.getMyCertificates(user);
   }
+
+  @Roles('STUDENT')
+  @Get('me/certificates/:id/pdf')
+  @ApiOperation({ summary: 'Download own issued certificate PDF' })
+  async getMyCertificatePdf(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const { filename, buffer } = await this.certificatesService.renderCertificatePdfForActor(
+      user,
+      id,
+    );
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(buffer);
+  }
 }
 
 @Module({
+  imports: [CertificatesModule],
   controllers: [StudentAccessController],
   providers: [StudentAccessService],
   exports: [StudentAccessService],

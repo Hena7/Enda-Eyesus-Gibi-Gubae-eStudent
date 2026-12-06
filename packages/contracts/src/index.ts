@@ -1297,3 +1297,76 @@ export interface NotificationListResponseDto {
   items: NotificationDto[];
   meta: PaginationMeta;
 }
+
+// ============================================================
+// Phase 9 — Reports, Certificates & Public Verification
+// ============================================================
+
+export const REPORT_TYPES = [
+  'students',
+  'teachers',
+  'enrollments',
+  'attendance',
+  'course-grades',
+  'performance',
+] as const;
+export type ReportType = (typeof REPORT_TYPES)[number];
+
+export const REPORT_FORMATS = ['json', 'csv', 'xlsx', 'pdf'] as const;
+export type ReportFormat = (typeof REPORT_FORMATS)[number];
+
+export interface ReportColumnDto {
+  key: string;
+  labelEn: string;
+  labelAm: string;
+}
+
+export interface ReportResponseDto {
+  type: ReportType;
+  titleEn: string;
+  titleAm: string;
+  generatedAt: string;
+  columns: ReportColumnDto[];
+  rows: Array<Record<string, string | number | boolean | null>>;
+  total: number;
+}
+
+export interface CertificateTemplateDto {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAm: string;
+  templateType: CertificateTemplateType;
+  layoutConfigJson: Record<string, unknown>;
+  headerTextAm: string;
+  headerTextEn: string;
+  bodyTemplateAm: string;
+  bodyTemplateEn: string;
+  signatoryTitleAm: string;
+  signatoryTitleEn: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IssuedCertificateAdminDto extends StudentCertificateDto {
+  studentId: string;
+  studentCode: string;
+  studentNameEn: string;
+  studentNameAm: string;
+  createdAt: string;
+}
+
+export interface PublicCertificateVerificationDto {
+  found: boolean;
+  status?: CertificateStatus;
+  certificateNumber?: string;
+  holderNameEn?: string;
+  holderNameAm?: string;
+  awardTitleEn?: string;
+  awardTitleAm?: string;
+  institutionNameEn: string;
+  institutionNameAm: string;
+  issueDate?: string;
+  revokedReason?: string | null;
+}

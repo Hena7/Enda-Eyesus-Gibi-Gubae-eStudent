@@ -79,4 +79,11 @@ export class CodeSequenceService {
     const padded = String(seq).padStart(fmt.padLength, '0');
     return fmt.includeYear ? `${fmt.prefix}-${String(year)}-${padded}` : `${fmt.prefix}-${padded}`;
   }
+
+  /** Generates a concurrency-safe sequential Certificate Number inside an active transaction. */
+  async generateCertificateNumber(tx: Prisma.TransactionClient, year: number): Promise<string> {
+    const seq = await this.nextSequenceNumber(tx, `CERTIFICATE:${String(year)}`);
+    const padded = String(seq).padStart(4, '0');
+    return `CERT-${String(year)}-${padded}`;
+  }
 }

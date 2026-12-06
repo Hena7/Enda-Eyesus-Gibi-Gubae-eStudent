@@ -4,7 +4,7 @@
     "institution": "እንዳ ኢየሱስ ግቢ ጉባኤ",
     "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — መደበኛ ሥርዓተ ትምህርት",
     "tagline": "ለመደበኛ የትምህርት አስተዳደር፣ ክትትል፣ ምዘና እና የውጤት አገልግሎት የተዘጋጀ ፖርታል።",
-    "phaseBadge": "ምዕራፍ 8 — የተማሪ ፖርታል እና አካዳሚያዊ አገልግሎት"
+    "phaseBadge": "ምዕራፍ 9 — ሪፖርቶች፣ የምስክር ወረቀቶች እና PDF"
   },
   "nav": {
     "switchLanguage": "English",
@@ -30,6 +30,7 @@
     "certificates": "የምስክር ወረቀቶች",
     "announcements": "ማስታወቂያዎች",
     "notifications": "ማሳወቂያዎች",
+    "verifyCertificate": "የምስክር ወረቀት ማረጋገጫ",
     "profile": "መገለጫዬ",
     "settings": "ቅንብሮች"
   },
@@ -144,6 +145,17 @@
     "revisionApply": "እርማቱን ተግብር",
     "revisionHistory": "የእርማት ታሪክ",
     "frozenMarksHeader": "የታሰሩ የምዘና ነጥቦች",
+    "reportsTitle": "የተቋም ሪፖርቶች እና ደህንነቱ የተጠበቀ ኤክስፖርት",
+    "reportsSubtitle": "ሪፖርቶችን ይመልከቱ እንዲሁም CSV፣ Excel ወይም በግዕዝ ፊደል የተዘጋጀ PDF ያውርዱ።",
+    "certificatesTitle": "የምስክር ወረቀት ቅጾች እና የተሰጡ ወረቀቶች",
+    "certificatesSubtitle": "ባለ ሁለት ቋንቋ ቅጾችን ያስተዳድሩ፣ የምስክር ወረቀት ይስጡ ወይም ይሰርዙ።",
+    "createTemplate": "የምስክር ወረቀት ቅጽ ፍጠር",
+    "issueCertificate": "የምስክር ወረቀት ስጥ",
+    "revokeCertificate": "የምስክር ወረቀት ሰርዝ",
+    "revokeReasonLabel": "የመሰረዣ ምክንያት (ቢያንስ 3 ፊደላት)",
+    "announcementsTitle": "የግቢ ጉባኤ እና የክፍል ማስታወቂያዎች",
+    "announcementsSubtitle": "ለተመረጡ ተጠቃሚዎች ማስታወቂያ ያትሙ እና ማሳወቂያ ይላኩ።",
+    "createAnnouncement": "ማስታወቂያ አትም",
     "createPolicy": "አዲስ የውጤት ፖሊሲ ፍጠር",
     "activateVersion": "ፖሊሲውን አንቃ (Activate)",
     "cloneDraft": "አዲስ ረቂቅ ቅጂ ፍጠር",
@@ -280,7 +292,17 @@
     "markAllRead": "ሁሉንም ተነቧል አድርግ",
     "allCoursesFilter": "ሁሉም ኮርሶች",
     "unreadOnly": "ያልተነበቡ ብቻ",
-    "viewBreakdown": "የነጥብ ዝርዝር"
+    "viewBreakdown": "የነጥብ ዝርዝር",
+    "downloadPdf": "PDF አውርድ"
+  },
+  "verify": {
+    "title": "ኦፊሴላዊ የምስክር ወረቀት ማረጋገጫ",
+    "subtitle": "የእንዳ ኢየሱስ ግቢ ጉባኤ eStudent የምስክር ወረቀት ቁጥር ወይም የማረጋገጫ ኮድ በማስገባት ያረጋግጡ።",
+    "inputLabel": "የምስክር ወረቀት ቁጥር ወይም የማረጋገጫ ኮድ",
+    "verifyButton": "አረጋግጥ",
+    "validStatus": "ትክክለኛ የጸደቀ የምስክር ወረቀት",
+    "revokedStatus": "የተሰረዘ የምስክር ወረቀት",
+    "notFound": "ተዛማጅ የምስክር ወረቀት አልተገኘም።"
   },
   "common": {
     "loading": "በመጫን ላይ...",

@@ -6,13 +6,13 @@ import type {
   StudentCertificateDto,
 } from '@estudent/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck, FileBadge, Megaphone } from 'lucide-react';
+import { Bell, CheckCheck, Download, FileBadge, Megaphone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, downloadAuthenticatedFile } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
 export function StudentCertificatesView() {
@@ -81,6 +81,22 @@ export function StudentCertificatesView() {
                   </p>
                   <p>Issue Date: {new Date(cert.issueDate).toLocaleDateString()}</p>
                   {cert.revokedReason ? <p className="text-red-800">{cert.revokedReason}</p> : null}
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      void downloadAuthenticatedFile(
+                        `/me/certificates/${cert.id}/pdf`,
+                        `${cert.certificateNumber}.pdf`,
+                      );
+                    }}
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    {ts('downloadPdf')}
+                  </Button>
                 </div>
               </div>
             ))}

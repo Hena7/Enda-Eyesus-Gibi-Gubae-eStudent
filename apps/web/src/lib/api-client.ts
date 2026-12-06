@@ -129,3 +129,45 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 export async function fetchApiLiveness(): Promise<HealthStatusResponse> {
   return apiRequest<HealthStatusResponse>('/health/live', { skipAuth: true });
 }
+
+/** Downloads an authenticated binary document (PDF, CSV, XLSX) with auto refresh fallback. */
+export async function downloadAuthenticatedFile(
+  path: string,
+  fallbackFilename: string,
+  retryOn401 = true,
+): Promise<void> {
+  const headers: Record<string, string> = {
+    'X-Requested-With': 'XMLHttpRequest',
+  };
+  if (inMemoryAccessToken) {
+    headers.Authorization = `Bearer ${inMemoryAccessToken}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+    headers,
+  });
+
+  if (response.status === 401 && retryOn401) {
+    const refreshed = await refreshSessionOnce();
+    if (refreshed) {
+      return downloadAuthenticatedFile(path, fallbackFilename, false);
+    }
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = fallbackFilename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
+}

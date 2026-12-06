@@ -6,13 +6,21 @@ import type {
   StudentTranscriptResponseDto,
 } from '@estudent/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { Award, ChevronDown, ChevronUp, GraduationCap, History, Printer } from 'lucide-react';
+import {
+  Award,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  GraduationCap,
+  History,
+  Printer,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, downloadAuthenticatedFile } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
 export function StudentResultsView() {
@@ -220,6 +228,7 @@ export function StudentTranscriptView() {
   const tc = useTranslations('common');
   const locale = useLocale();
   const isAm = locale === 'am';
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const transcriptQuery = useQuery({
     queryKey: ['student', 'me', 'transcript'],
@@ -239,17 +248,37 @@ export function StudentTranscriptView() {
           <p className="text-xs text-[#59564F]">{ts('transcriptNote')}</p>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!tr || tr.terms.length === 0}
-          onClick={() => {
-            window.print();
-          }}
-        >
-          <Printer className="h-4 w-4" aria-hidden="true" />
-          {ts('printTranscript')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!tr || downloadingPdf}
+            onClick={() => {
+              if (!tr) return;
+              setDownloadingPdf(true);
+              void downloadAuthenticatedFile(
+                '/me/transcript/pdf',
+                `transcript-${tr.student.studentCode}.pdf`,
+              ).finally(() => {
+                setDownloadingPdf(false);
+              });
+            }}
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            {ts('downloadPdf')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!tr || tr.terms.length === 0}
+            onClick={() => {
+              window.print();
+            }}
+          >
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            {ts('printTranscript')}
+          </Button>
+        </div>
       </div>
 
       {transcriptQuery.isLoading ? (

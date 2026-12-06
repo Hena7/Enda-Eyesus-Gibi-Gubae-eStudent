@@ -1,36 +1,120 @@
-import type {
-  AnnouncementDto,
-  NotificationDto,
-  NotificationListResponseDto,
+import {
+  ANNOUNCEMENT_AUDIENCES,
+  ANNOUNCEMENT_PRIORITIES,
+  ANNOUNCEMENT_STATUSES,
+  type AnnouncementDto,
+  type NotificationDto,
+  type NotificationListResponseDto,
 } from '@estudent/contracts';
 import {
+  Body,
   Controller,
   ForbiddenException,
   Get,
+  HttpCode,
+  HttpStatus,
   Injectable,
   Module,
   NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AnnouncementAudience, AnnouncementStatus, type Prisma } from '@prisma/client';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiProperty,
+  ApiPropertyOptional,
+  ApiTags,
+  PartialType,
+} from '@nestjs/swagger';
+import {
+  AnnouncementAudience,
+  AnnouncementPriority,
+  AnnouncementStatus,
+  NotificationType,
+  UserStatus,
+  type Prisma,
+} from '@prisma/client';
+import {
+  IsDateString,
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { buildPaginatedResponse, getPaginationParams } from '../../common/dto/pagination-query.dto';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user.type';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 import { NotificationsQueryDto } from '../student-access/student-access.dto';
+
+export class CreateAnnouncementDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(200)
+  titleEn!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(200)
+  titleAm!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  bodyEn!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  bodyAm!: string;
+
+  @ApiProperty({ enum: ANNOUNCEMENT_AUDIENCES })
+  @IsEnum(AnnouncementAudience)
+  audienceType!: AnnouncementAudience;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  targetId?: string;
+
+  @ApiPropertyOptional({ enum: ANNOUNCEMENT_PRIORITIES, default: 'NORMAL' })
+  @IsOptional()
+  @IsEnum(AnnouncementPriority)
+  priority?: AnnouncementPriority;
+
+  @ApiPropertyOptional({ enum: ANNOUNCEMENT_STATUSES, default: 'PUBLISHED' })
+  @IsOptional()
+  @IsEnum(AnnouncementStatus)
+  status?: AnnouncementStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  expiresAt?: string;
+}
+
+export class UpdateAnnouncementDto extends PartialType(CreateAnnouncementDto) {}
 
 type AnnouncementRow = Prisma.AnnouncementGetPayload<Record<string, never>>;
 type NotificationRow = Prisma.NotificationGetPayload<Record<string, never>>;
 
 @Injectable()
 export class CommunicationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   private toNotificationDto(row: NotificationRow): NotificationDto {
     return {
@@ -200,6 +284,138 @@ export class CommunicationService {
 
     return rows.map((r) => this.toAnnouncementDto(r));
   }
+
+  async listAllAnnouncementsForAdmin(): Promise<AnnouncementDto[]> {
+    const rows = await this.prisma.announcement.findMany({
+      orderBy: [{ createdAt: 'desc' }],
+      take: 100,
+    });
+    return rows.map((r) => this.toAnnouncementDto(r));
+  }
+
+  async createAnnouncement(
+    actor: AuthenticatedUser,
+    dto: CreateAnnouncementDto,
+  ): Promise<AnnouncementDto> {
+    const status = dto.status ?? AnnouncementStatus.PUBLISHED;
+    const now = new Date();
+    const expiresAt = dto.expiresAt ? new Date(dto.expiresAt) : null;
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.announcement.create({
+        data: {
+          titleEn: dto.titleEn.trim(),
+          titleAm: dto.titleAm.trim(),
+          bodyEn: dto.bodyEn.trim(),
+          bodyAm: dto.bodyAm.trim(),
+          audienceType: dto.audienceType,
+          targetId: dto.targetId ?? null,
+          priority: dto.priority ?? AnnouncementPriority.NORMAL,
+          status,
+          publishedById: actor.id,
+          publishedAt: status === AnnouncementStatus.PUBLISHED ? now : null,
+          expiresAt,
+        },
+      });
+
+      if (
+        status === AnnouncementStatus.PUBLISHED &&
+        (row.audienceType === AnnouncementAudience.ALL ||
+          row.audienceType === AnnouncementAudience.STUDENT ||
+          row.audienceType === AnnouncementAudience.TEACHER)
+      ) {
+        const recipients = await tx.user.findMany({
+          where: {
+            status: UserStatus.ACTIVE,
+            ...(row.audienceType === AnnouncementAudience.STUDENT
+              ? { role: { code: 'STUDENT' } }
+              : row.audienceType === AnnouncementAudience.TEACHER
+                ? { role: { code: 'TEACHER' } }
+                : {}),
+          },
+          select: { id: true },
+          take: 1000,
+        });
+
+        for (const rec of recipients) {
+          await tx.notification.create({
+            data: {
+              userId: rec.id,
+              type: NotificationType.ANNOUNCEMENT,
+              titleEn: row.titleEn,
+              titleAm: row.titleAm,
+              messageEn: row.bodyEn.slice(0, 240),
+              messageAm: row.bodyAm.slice(0, 240),
+              referenceType: 'Announcement',
+              referenceId: row.id,
+            },
+          });
+        }
+      }
+
+      await this.auditService.record(
+        {
+          actorUserId: actor.id,
+          actorRole: actor.roleCode,
+          action: 'ANNOUNCEMENT_CREATED',
+          entityType: 'Announcement',
+          entityId: row.id,
+          afterJson: { audienceType: row.audienceType, status: row.status },
+        },
+        tx,
+      );
+
+      return row;
+    });
+
+    return this.toAnnouncementDto(created);
+  }
+
+  async updateAnnouncement(
+    actor: AuthenticatedUser,
+    id: string,
+    dto: UpdateAnnouncementDto,
+  ): Promise<AnnouncementDto> {
+    const existing = await this.prisma.announcement.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Announcement not found.');
+
+    const nextStatus = dto.status ?? existing.status;
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.announcement.update({
+        where: { id },
+        data: {
+          ...(dto.titleEn !== undefined ? { titleEn: dto.titleEn.trim() } : {}),
+          ...(dto.titleAm !== undefined ? { titleAm: dto.titleAm.trim() } : {}),
+          ...(dto.bodyEn !== undefined ? { bodyEn: dto.bodyEn.trim() } : {}),
+          ...(dto.bodyAm !== undefined ? { bodyAm: dto.bodyAm.trim() } : {}),
+          ...(dto.audienceType !== undefined ? { audienceType: dto.audienceType } : {}),
+          ...(dto.targetId !== undefined ? { targetId: dto.targetId } : {}),
+          ...(dto.priority !== undefined ? { priority: dto.priority } : {}),
+          ...(dto.status !== undefined ? { status: dto.status } : {}),
+          ...(nextStatus === AnnouncementStatus.PUBLISHED && !existing.publishedAt
+            ? { publishedAt: new Date() }
+            : {}),
+          ...(dto.expiresAt !== undefined
+            ? { expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null }
+            : {}),
+        },
+      });
+      await this.auditService.record(
+        {
+          actorUserId: actor.id,
+          actorRole: actor.roleCode,
+          action: 'ANNOUNCEMENT_UPDATED',
+          entityType: 'Announcement',
+          entityId: row.id,
+          afterJson: { status: row.status },
+        },
+        tx,
+      );
+      return row;
+    });
+
+    return this.toAnnouncementDto(updated);
+  }
 }
 
 @ApiTags('Communication & Notifications')
@@ -242,6 +458,35 @@ export class CommunicationController {
   @ApiOperation({ summary: 'List published announcements visible to the authenticated user' })
   listAnnouncements(@CurrentUser() user: AuthenticatedUser): Promise<AnnouncementDto[]> {
     return this.communicationService.listVisibleAnnouncements(user);
+  }
+
+  @Roles('SUPER_ADMIN')
+  @Get('admin/announcements')
+  @ApiOperation({ summary: 'List all announcements (including drafts/archived) for Super Admin' })
+  listAdminAnnouncements(): Promise<AnnouncementDto[]> {
+    return this.communicationService.listAllAnnouncementsForAdmin();
+  }
+
+  @Roles('SUPER_ADMIN')
+  @Post('announcements')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create a role/cohort-targeted announcement (Super Admin only)' })
+  createAnnouncement(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateAnnouncementDto,
+  ): Promise<AnnouncementDto> {
+    return this.communicationService.createAnnouncement(user, dto);
+  }
+
+  @Roles('SUPER_ADMIN')
+  @Patch('announcements/:id')
+  @ApiOperation({ summary: 'Update or publish/archive an announcement (Super Admin only)' })
+  updateAnnouncement(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateAnnouncementDto,
+  ): Promise<AnnouncementDto> {
+    return this.communicationService.updateAnnouncement(user, id, dto);
   }
 }
 
