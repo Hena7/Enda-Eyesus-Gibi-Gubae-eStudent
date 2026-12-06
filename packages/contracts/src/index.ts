@@ -232,9 +232,16 @@ export interface StudentEnrolledCourseDto {
   courseCode: string;
   courseTitleEn: string;
   courseTitleAm: string;
+  creditHours?: string | null;
+  academicYearNameEn?: string;
+  academicYearNameAm?: string;
   semesterNameEn: string;
   semesterNameAm: string;
+  classGroupNameEn?: string;
+  classGroupNameAm?: string;
   sectionCode: string;
+  teacherNamesEn?: string[];
+  teacherNamesAm?: string[];
   status: EnrollmentStatus;
 }
 
@@ -1031,4 +1038,262 @@ export interface StudentPublishedResultDto {
   publishedAt: string | null;
   revisionNumber: number;
   calculationBreakdownJson: CalculationBreakdownDto;
+}
+
+// ============================================================
+// Phase 8 — Student Portal & Communication Contracts
+// ============================================================
+
+export const ANNOUNCEMENT_AUDIENCES = [
+  'ALL',
+  'SUPER_ADMIN',
+  'TEACHER',
+  'STUDENT',
+  'PROGRAM',
+  'CLASS_GROUP',
+  'COURSE_OFFERING',
+] as const;
+export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
+
+export const ANNOUNCEMENT_PRIORITIES = ['NORMAL', 'IMPORTANT', 'URGENT'] as const;
+export type AnnouncementPriority = (typeof ANNOUNCEMENT_PRIORITIES)[number];
+
+export const ANNOUNCEMENT_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
+export type AnnouncementStatus = (typeof ANNOUNCEMENT_STATUSES)[number];
+
+export const CERTIFICATE_TEMPLATE_TYPES = [
+  'COURSE_COMPLETION',
+  'LEVEL_COMPLETION',
+  'PROGRAM_GRADUATION',
+  'TRANSCRIPT',
+] as const;
+export type CertificateTemplateType = (typeof CERTIFICATE_TEMPLATE_TYPES)[number];
+
+export const CERTIFICATE_STATUSES = ['ISSUED', 'REVOKED'] as const;
+export type CertificateStatus = (typeof CERTIFICATE_STATUSES)[number];
+
+export interface StudentDashboardSummaryDto {
+  enrolledCoursesCount: number;
+  overallAttendanceRatePercent: number | null;
+  publishedAssessmentsCount: number;
+  publishedResultsCount: number;
+  unreadNotificationsCount: number;
+  activeAnnouncementsCount: number;
+  issuedCertificatesCount: number;
+  currentProgramNameEn: string | null;
+  currentProgramNameAm: string | null;
+  currentLevelNameEn: string | null;
+  currentLevelNameAm: string | null;
+  currentClassGroupNameEn: string | null;
+  currentClassGroupNameAm: string | null;
+}
+
+export interface StudentProfileDetailDto {
+  id: string;
+  studentCode: string;
+  firstNameEn: string;
+  middleNameEn: string | null;
+  lastNameEn: string;
+  firstNameAm: string;
+  middleNameAm: string | null;
+  lastNameAm: string;
+  gender: Gender;
+  dateOfBirth: string | null;
+  phone: string | null;
+  email: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  admissionDate: string;
+  enrollmentStatus: StudentEnrollmentStatus;
+  currentProgram: { id: string; code: string; nameEn: string; nameAm: string } | null;
+  currentAcademicLevel: { id: string; code: string; nameEn: string; nameAm: string } | null;
+  currentClassGroup: { id: string; code: string; nameEn: string; nameAm: string } | null;
+}
+
+export interface StudentCourseAttendanceSummaryDto {
+  enrollmentId: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  sectionCode: string;
+  totalSessions: number;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  excusedCount: number;
+  attendanceRatePercent: number;
+}
+
+export interface StudentAttendanceRecordDto {
+  id: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  sessionDate: string;
+  sessionNumber: number;
+  topicEn: string | null;
+  topicAm: string | null;
+  status: AttendanceStatus;
+  remarks: string | null;
+}
+
+export interface StudentAttendanceOverviewDto {
+  overallRatePercent: number | null;
+  courseSummaries: StudentCourseAttendanceSummaryDto[];
+  records: StudentAttendanceRecordDto[];
+}
+
+export interface StudentAssessmentItemDto {
+  assessmentId: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  categoryCode: string;
+  categoryNameEn: string;
+  categoryNameAm: string;
+  titleEn: string;
+  titleAm: string | null;
+  maxScore: string;
+  assessmentDate: string | null;
+  dueDate: string | null;
+  markStatus: MarkStatus | null;
+  rawScore: string | null;
+  remarks: string | null;
+}
+
+export interface StudentAcademicHistoryEntryDto {
+  id: string;
+  academicYearCode: string;
+  academicYearNameEn: string;
+  academicYearNameAm: string;
+  semesterNameEn: string | null;
+  semesterNameAm: string | null;
+  programNameEn: string;
+  programNameAm: string;
+  academicLevelNameEn: string;
+  academicLevelNameAm: string;
+  classGroupNameEn: string | null;
+  classGroupNameAm: string | null;
+  actionType: AcademicHistoryAction;
+  status: AcademicHistoryStatus;
+  effectiveDate: string;
+  remarks: string | null;
+}
+
+export interface StudentAcademicHistoryResponseDto {
+  history: StudentAcademicHistoryEntryDto[];
+  publishedResults: StudentPublishedResultDto[];
+}
+
+export interface StudentTranscriptCourseDto {
+  courseResultId: string;
+  courseCode: string;
+  courseTitleEn: string;
+  courseTitleAm: string;
+  creditHours: string | null;
+  sectionCode: string;
+  finalNumericScore: string;
+  letterGrade: string;
+  gradePoints: string | null;
+  isPassed: boolean;
+  publishedAt: string | null;
+  revisionNumber: number;
+}
+
+export interface StudentTranscriptTermDto {
+  academicYearCode: string;
+  academicYearNameEn: string;
+  academicYearNameAm: string;
+  semesterCode: string;
+  semesterNameEn: string;
+  semesterNameAm: string;
+  courses: StudentTranscriptCourseDto[];
+  termAverageScore: string;
+  termGpa: string | null;
+}
+
+export interface StudentTranscriptResponseDto {
+  institutionNameEn: string;
+  institutionNameAm: string;
+  generatedAt: string;
+  student: {
+    studentCode: string;
+    fullNameEn: string;
+    fullNameAm: string;
+    programNameEn: string | null;
+    programNameAm: string | null;
+    levelNameEn: string | null;
+    levelNameAm: string | null;
+    admissionDate: string;
+    enrollmentStatus: StudentEnrollmentStatus;
+  };
+  terms: StudentTranscriptTermDto[];
+  totalPublishedCourses: number;
+  passedCoursesCount: number;
+  cumulativeAverageScore: string | null;
+  cumulativeGpa: string | null;
+}
+
+export interface StudentCertificateDto {
+  id: string;
+  certificateNumber: string;
+  verificationToken: string;
+  templateCode: string;
+  templateNameEn: string;
+  templateNameAm: string;
+  templateType: CertificateTemplateType;
+  headerTextEn: string;
+  headerTextAm: string;
+  bodyTextEn: string;
+  bodyTextAm: string;
+  signatoryTitleEn: string;
+  signatoryTitleAm: string;
+  programNameEn: string | null;
+  programNameAm: string | null;
+  levelNameEn: string | null;
+  levelNameAm: string | null;
+  courseTitleEn: string | null;
+  courseTitleAm: string | null;
+  issueDate: string;
+  status: CertificateStatus;
+  revokedAt: string | null;
+  revokedReason: string | null;
+}
+
+export interface AnnouncementDto {
+  id: string;
+  titleEn: string;
+  titleAm: string;
+  bodyEn: string;
+  bodyAm: string;
+  audienceType: AnnouncementAudience;
+  targetId: string | null;
+  priority: AnnouncementPriority;
+  status: AnnouncementStatus;
+  publishedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationDto {
+  id: string;
+  type: NotificationType;
+  titleEn: string;
+  titleAm: string;
+  messageEn: string;
+  messageAm: string;
+  referenceType: string | null;
+  referenceId: string | null;
+  isRead: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationListResponseDto {
+  unreadCount: number;
+  items: NotificationDto[];
+  meta: PaginationMeta;
 }

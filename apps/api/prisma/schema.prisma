@@ -175,6 +175,40 @@ enum NotificationType {
   SYSTEM
 }
 
+enum AnnouncementAudience {
+  ALL
+  SUPER_ADMIN
+  TEACHER
+  STUDENT
+  PROGRAM
+  CLASS_GROUP
+  COURSE_OFFERING
+}
+
+enum AnnouncementPriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CertificateTemplateType {
+  COURSE_COMPLETION
+  LEVEL_COMPLETION
+  PROGRAM_GRADUATION
+  TRANSCRIPT
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
 model Role {
   id              String           @id @default(uuid()) @db.Uuid
   code            RoleCode         @unique
@@ -252,6 +286,9 @@ model User {
   requestedRevisions      ResultRevision[]        @relation("RevisionRequestedBy")
   approvedRevisions       ResultRevision[]        @relation("RevisionApprovedBy")
   notifications           Notification[]
+  createdTemplates        CertificateTemplate[]   @relation("TemplateCreatedBy")
+  issuedCertificates      Certificate[]           @relation("CertificateIssuedBy")
+  publishedAnnouncements  Announcement[]          @relation("AnnouncementPublishedBy")
 
   @@index([status, roleId])
   @@map("users")
@@ -296,6 +333,7 @@ model Program {
   currentStudents   Student[]                @relation("StudentCurrentProgram")
   academicHistories StudentAcademicHistory[]
   gradingPolicies   GradingPolicy[]
+  certificates      Certificate[]
 
   @@index([departmentId, isActive])
   @@map("programs")
@@ -358,6 +396,7 @@ model AcademicLevel {
   classGroups       ClassGroup[]
   currentStudents   Student[]                @relation("StudentCurrentLevel")
   academicHistories StudentAcademicHistory[]
+  certificates      Certificate[]
 
   @@unique([programId, code])
   @@unique([programId, sequenceOrder])
@@ -422,6 +461,7 @@ model Student {
   currentClassGroup      ClassGroup?              @relation("StudentCurrentClassGroup", fields: [currentClassGroupId], references: [id], onDelete: Restrict)
   academicHistories      StudentAcademicHistory[]
   enrollments            Enrollment[]
+  certificates           Certificate[]
 
   @@index([enrollmentStatus, isArchived])
   @@index([currentProgramId, currentAcademicLevelId])
@@ -536,6 +576,7 @@ model CourseOffering {
   attendanceSessions AttendanceSession[]
   resultSubmissions  ResultSubmission[]
   courseResults      CourseResult[]
+  certificates       Certificate[]
 
   @@unique([courseId, semesterId, classGroupId, sectionCode])
   @@index([semesterId, status])
@@ -1015,4 +1056,76 @@ model Notification {
 
   @@index([userId, isRead, createdAt(sort: Desc)])
   @@map("notifications")
+}
+
+model CertificateTemplate {
+  id                String                  @id @default(uuid()) @db.Uuid
+  code              String                  @unique @db.VarChar(40)
+  nameEn            String                  @map("name_en") @db.VarChar(150)
+  nameAm            String                  @map("name_am") @db.VarChar(150)
+  templateType      CertificateTemplateType @map("template_type")
+  layoutConfigJson  Json                    @map("layout_config_json") @db.JsonB
+  headerTextAm      String                  @map("header_text_am") @db.Text
+  headerTextEn      String                  @map("header_text_en") @db.Text
+  bodyTemplateAm    String                  @map("body_template_am") @db.Text
+  bodyTemplateEn    String                  @map("body_template_en") @db.Text
+  signatoryTitleAm  String                  @map("signatory_title_am") @db.VarChar(120)
+  signatoryTitleEn  String                  @map("signatory_title_en") @db.VarChar(120)
+  isActive          Boolean                 @default(true) @map("is_active")
+  createdById       String                  @map("created_by_id") @db.Uuid
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy         User                    @relation("TemplateCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  certificates      Certificate[]
+
+  @@map("certificate_templates")
+}
+
+model Certificate {
+  id                  String              @id @default(uuid()) @db.Uuid
+  certificateNumber   String              @unique @map("certificate_number") @db.VarChar(60)
+  verificationToken   String              @unique @map("verification_token") @db.VarChar(64)
+  studentId           String              @map("student_id") @db.Uuid
+  templateId          String              @map("template_id") @db.Uuid
+  programId           String?             @map("program_id") @db.Uuid
+  academicLevelId     String?             @map("academic_level_id") @db.Uuid
+  courseOfferingId    String?             @map("course_offering_id") @db.Uuid
+  issueDate           DateTime            @map("issue_date") @db.Date
+  status              CertificateStatus   @default(ISSUED)
+  revokedAt           DateTime?           @map("revoked_at") @db.Timestamptz
+  revokedReason       String?             @map("revoked_reason") @db.Text
+  issuedById          String              @map("issued_by_id") @db.Uuid
+  snapshotPayloadJson Json                @map("snapshot_payload_json") @db.JsonB
+  pdfObjectKey        String?             @map("pdf_object_key") @db.VarChar(255)
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  student             Student             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  template            CertificateTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  program             Program?            @relation(fields: [programId], references: [id], onDelete: Restrict)
+  academicLevel       AcademicLevel?      @relation(fields: [academicLevelId], references: [id], onDelete: Restrict)
+  courseOffering      CourseOffering?     @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+  issuedBy            User                @relation("CertificateIssuedBy", fields: [issuedById], references: [id], onDelete: Restrict)
+
+  @@index([studentId, status])
+  @@map("certificates")
+}
+
+model Announcement {
+  id            String               @id @default(uuid()) @db.Uuid
+  titleEn       String               @map("title_en") @db.VarChar(200)
+  titleAm       String               @map("title_am") @db.VarChar(200)
+  bodyEn        String               @map("body_en") @db.Text
+  bodyAm        String               @map("body_am") @db.Text
+  audienceType  AnnouncementAudience @map("audience_type")
+  targetId      String?              @map("target_id") @db.Uuid
+  priority      AnnouncementPriority @default(NORMAL)
+  status        AnnouncementStatus   @default(DRAFT)
+  publishedById String               @map("published_by_id") @db.Uuid
+  publishedAt   DateTime?            @map("published_at") @db.Timestamptz
+  expiresAt     DateTime?            @map("expires_at") @db.Timestamptz
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  publishedBy   User                 @relation("AnnouncementPublishedBy", fields: [publishedById], references: [id], onDelete: Restrict)
+
+  @@index([status, audienceType, publishedAt(sort: Desc)])
+  @@map("announcements")
 }

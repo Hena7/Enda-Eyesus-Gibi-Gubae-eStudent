@@ -20,10 +20,12 @@ export interface PortalNavItem {
 export function PortalShell({
   portalTitle,
   navItems,
+  mobileBottomNavItems,
   children,
 }: {
   portalTitle: string;
   navItems: PortalNavItem[];
+  mobileBottomNavItems?: PortalNavItem[];
   children: ReactNode;
 }) {
   const { user, logout } = useAuth();
@@ -55,7 +57,7 @@ export function PortalShell({
 
   return (
     <div className="min-h-screen bg-[#F8F6F0] text-[#242424]">
-      <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-white print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -103,7 +105,7 @@ export function PortalShell({
       </header>
 
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6">
-        <aside className="hidden w-60 shrink-0 lg:block">
+        <aside className="hidden w-60 shrink-0 lg:block print:hidden">
           <nav
             aria-label={portalTitle}
             className="space-y-1 rounded-xl border border-[#E5DFD3] bg-white p-3"
@@ -155,8 +157,35 @@ export function PortalShell({
           </div>
         ) : null}
 
-        <main className="min-w-0 flex-1 space-y-6 pb-16 lg:pb-6">{children}</main>
+        <main className="min-w-0 flex-1 space-y-6 pb-20 lg:pb-6">{children}</main>
       </div>
+
+      {mobileBottomNavItems && mobileBottomNavItems.length > 0 ? (
+        <nav
+          aria-label={`${portalTitle} mobile`}
+          className="fixed inset-x-0 bottom-0 z-20 grid border-t border-[#E5DFD3] bg-white/95 backdrop-blur lg:hidden print:hidden"
+          style={{
+            gridTemplateColumns: `repeat(${String(mobileBottomNavItems.length)}, minmax(0, 1fr))`,
+          }}
+        >
+          {mobileBottomNavItems.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition-colors',
+                  active ? 'text-[#702C36]' : 'text-[#59564F] hover:text-[#242424]',
+                )}
+              >
+                {item.icon}
+                <span className="max-w-full truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
     </div>
   );
 }
