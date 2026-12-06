@@ -45,11 +45,13 @@ jobs:
           pnpm db:generate
           pnpm db:validate
 
-      - name: Lint, Typecheck & Unit Tests
+      - name: Format, Lint, Typecheck & Tests
         run: |
+          pnpm format:check
           pnpm lint
           pnpm typecheck
           pnpm test
+          pnpm --filter @estudent/api test:e2e
 
       - name: Build Contracts & API
         run: |
@@ -172,7 +174,7 @@ jobs:
       - name: Build static Next.js frontend
         if: steps.check_cf.outputs.configured == 'true'
         env:
-          NEXT_PUBLIC_APP_NAME: eStudent
+          NEXT_PUBLIC_APP_NAME: 'እንዳ ኢየሱስ ግቢ ጉባኤ eStudent'
           NEXT_PUBLIC_DEFAULT_LOCALE: am
           NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1' }}
         run: |

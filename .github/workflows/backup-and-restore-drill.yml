@@ -1,0 +1,139 @@
+name: Encrypted Backup & Isolated Restore Drill
+
+on:
+  schedule:
+    # Daily automated encrypted backup at 23:00 UTC (02:00 EAT)
+    - cron: '0 23 * * *'
+    # Monthly isolated restore verification drill on the 1st of every month at 03:00 UTC
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      run_restore_drill:
+        description: 'Run isolated PostgreSQL restore verification drill'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: backup-drill-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  daily-encrypted-backup:
+    name: Encrypted Neon Dump to Private Institutional Storage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check institutional backup configuration
+        id: check_backup
+        env:
+          NEON_DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+          BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
+        run: |
+          if [ -z "$NEON_DIRECT_URL" ] || [ -z "$BACKUP_AGE_PUBLIC_KEY" ] || [ -z "$BACKUP_S3_URI" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "### Daily Encrypted Backup Skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Configure \`NEON_DIRECT_URL\`, asymmetric \`BACKUP_AGE_PUBLIC_KEY\`, private \`BACKUP_S3_URI\`, and storage credentials to enable automated daily off-repo backups." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_backup.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 16 client & age
+        if: steps.check_backup.outputs.configured == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client age awscli
+
+      - name: Run encrypted backup upload (never uploaded as GH artifact)
+        if: steps.check_backup.outputs.configured == 'true'
+        env:
+          DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+          BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.BACKUP_AWS_REGION || 'auto' }}
+        run: |
+          chmod +x infrastructure/scripts/backup.sh
+          infrastructure/scripts/backup.sh
+
+  isolated-restore-drill:
+    name: Ephemeral Isolated Restore Verification Drill
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 3 1 * *'
+    runs-on: ubuntu-latest
+    services:
+      postgres-source:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: estudent_src
+          POSTGRES_PASSWORD: drill_src_password
+          POSTGRES_DB: estudent_src
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      postgres-restore-target:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: estudent_dst
+          POSTGRES_PASSWORD: drill_dst_password
+          POSTGRES_DB: estudent_restore_verify
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm & Node.js
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install workspace dependencies & tools
+        run: |
+          pnpm install --frozen-lockfile
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client age
+
+      - name: Apply migrations and fictional seed to ephemeral source DB
+        env:
+          NODE_ENV: development
+          DATABASE_URL: postgresql://estudent_src:drill_src_password@localhost:5432/estudent_src?schema=public
+          DIRECT_URL: postgresql://estudent_src:drill_src_password@localhost:5432/estudent_src?schema=public
+        run: |
+          pnpm db:generate
+          pnpm db:migrate:deploy
+          pnpm db:seed
+
+      - name: Run encrypted backup & isolated restore drill
+        env:
+          DIRECT_URL: postgresql://estudent_src:drill_src_password@localhost:5432/estudent_src?schema=public
+        run: |
+          chmod +x infrastructure/scripts/backup.sh infrastructure/scripts/restore.sh
+          age-keygen -o /tmp/drill-key.txt 2> /tmp/drill-pub.txt
+          export BACKUP_AGE_PUBLIC_KEY="$(grep -oE 'age1[a-z0-9]+' /tmp/drill-pub.txt)"
+          infrastructure/scripts/backup.sh --output-dir /tmp/drill-backups
+          ARCHIVE_PATH="$(ls -1 /tmp/drill-backups/*.dump.age | head -n 1)"
+          infrastructure/scripts/restore.sh \
+            --backup "$ARCHIVE_PATH" \
+            --age-key /tmp/drill-key.txt \
+            --target-url postgresql://estudent_dst:drill_dst_password@localhost:5433/estudent_restore_verify
+          rm -rf /tmp/drill-key.txt /tmp/drill-pub.txt /tmp/drill-backups

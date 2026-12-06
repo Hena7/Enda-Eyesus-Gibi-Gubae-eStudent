@@ -110,4 +110,6 @@ Full Phase 1 architecture and design documentation lives in [`docs/`](./docs/):
 - [GRADING_RULES.md](./docs/GRADING_RULES.md)
 - [SECURITY.md](./docs/SECURITY.md)
 - [DEPLOYMENT.md](./docs/DEPLOYMENT.md)
+- [CICD_SETUP.md](./docs/CICD_SETUP.md)
+- [RELEASE_CHECKLIST.md](./docs/RELEASE_CHECKLIST.md)
 - [IMPLEMENTATION_ROADMAP.md](./docs/IMPLEMENTATION_ROADMAP.md)
