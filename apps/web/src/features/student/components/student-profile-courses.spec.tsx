@@ -60,7 +60,7 @@ describe('StudentProfileView campus & service self-service fields', () => {
 
     mockApiRequest
       .mockResolvedValueOnce(baseProfile)
-      .mockResolvedValueOnce({ ...baseProfile, dormBlock: 'A', dormRoom: '101' });
+      .mockResolvedValueOnce({ ...baseProfile, dormBlock: '1', dormRoom: '01' });
 
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -83,11 +83,11 @@ describe('StudentProfileView campus & service self-service fields', () => {
     expect((serviceSelect as HTMLSelectElement).value).toBe('ትምህርት ክፍል');
     expect((deptSelect as HTMLSelectElement).value).toBe('Animal Science');
     expect((yearSelect as HTMLSelectElement).value).toBe('1ኛ ዓመት');
-    expect(dormBlockInput).toHaveAttribute('placeholder', 'ለምሳሌ፦ A');
-    expect(dormRoomInput).toHaveAttribute('placeholder', 'ለምሳሌ፦ 101');
+    expect(dormBlockInput).toHaveAttribute('placeholder', 'ለምሳሌ፦ 1');
+    expect(dormRoomInput).toHaveAttribute('placeholder', 'ለምሳሌ፦ 01');
 
-    fireEvent.change(dormBlockInput, { target: { value: 'A' } });
-    fireEvent.change(dormRoomInput, { target: { value: '101' } });
+    fireEvent.change(dormBlockInput, { target: { value: '1' } });
+    fireEvent.change(dormRoomInput, { target: { value: '01' } });
     fireEvent.click(screen.getByRole('button', { name: amMessages.student.saveProfileButton }));
 
     await waitFor(() => {
@@ -97,8 +97,8 @@ describe('StudentProfileView campus & service self-service fields', () => {
           serviceDepartment: 'ትምህርት ክፍል',
           universityDepartment: 'Animal Science',
           studyYear: '1ኛ ዓመት',
-          dormBlock: 'A',
-          dormRoom: '101',
+          dormBlock: '1',
+          dormRoom: '01',
         }),
       });
     });

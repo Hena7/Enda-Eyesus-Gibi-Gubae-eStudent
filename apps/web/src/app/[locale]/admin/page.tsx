@@ -10,7 +10,8 @@ import type {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, ShieldOff, UserCheck, UserPlus, UserX } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -37,6 +38,7 @@ type CreateUserValues = z.infer<typeof createUserSchema>;
 export default function AdminUsersPage() {
   const t = useTranslations('admin');
   const tc = useTranslations('common');
+  const locale = useLocale();
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);
@@ -62,11 +64,13 @@ export default function AdminUsersPage() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { isSubmitting },
   } = useForm<CreateUserValues>({
     resolver: zodResolver(createUserSchema),
     defaultValues: { roleCode: 'STUDENT' },
   });
+  const selectedRoleCode = watch('roleCode');
 
   const createUserMutation = useMutation({
     mutationFn: (values: CreateUserValues) =>
@@ -249,6 +253,18 @@ export default function AdminUsersPage() {
             {t('createUserButton')}
           </Button>
         </form>
+
+        {selectedRoleCode === 'STUDENT' ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#B08D48]/40 bg-[#F8F6F0] px-3 py-2.5 text-xs text-[#242424]">
+            <span>{t('studentRegisterHint')}</span>
+            <Link
+              href={`/${locale}/admin/students/`}
+              className="inline-flex min-h-9 shrink-0 items-center rounded-lg bg-[#702C36] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5B222B]"
+            >
+              {t('goToRegisterStudent')}
+            </Link>
+          </div>
+        ) : null}
       </Card>
 
       <Card className="space-y-4">

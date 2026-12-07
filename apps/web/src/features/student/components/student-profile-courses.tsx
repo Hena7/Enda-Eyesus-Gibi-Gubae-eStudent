@@ -1,13 +1,10 @@
 'use client';
 
-import {
-  STUDENT_SERVICE_DEPARTMENT_OPTIONS,
-  STUDENT_STUDY_YEAR_OPTIONS,
-  STUDENT_UNIVERSITY_DEPARTMENT_OPTIONS,
-  type PaginatedResponse,
-  type StudentEnrolledCourseDto,
-  type StudentProfileDetailDto,
-  type UpdateMyStudentProfileRequest,
+import type {
+  PaginatedResponse,
+  StudentEnrolledCourseDto,
+  StudentProfileDetailDto,
+  UpdateMyStudentProfileRequest,
 } from '@estudent/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CheckCircle2, Save, User } from 'lucide-react';
@@ -16,9 +13,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+  StudentCampusFieldsInputs,
+  type CampusServiceFieldValues,
+} from '@/features/student/components/student-campus-fields-inputs';
 import { ApiClientError, apiRequest } from '@/lib/api-client';
-
-const OTHER_SENTINEL = '__OTHER__';
 
 export function StudentProfileView() {
   const ts = useTranslations('student');
@@ -34,13 +33,13 @@ export function StudentProfileView() {
 
   const p = profileQuery.data;
 
-  const [serviceSelect, setServiceSelect] = useState('');
-  const [serviceCustom, setServiceCustom] = useState('');
-  const [deptSelect, setDeptSelect] = useState('');
-  const [deptCustom, setDeptCustom] = useState('');
-  const [studyYear, setStudyYear] = useState('');
-  const [dormBlock, setDormBlock] = useState('');
-  const [dormRoom, setDormRoom] = useState('');
+  const [campusFields, setCampusFields] = useState<CampusServiceFieldValues>({
+    serviceDepartment: '',
+    universityDepartment: '',
+    studyYear: '',
+    dormBlock: '',
+    dormRoom: '',
+  });
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -48,36 +47,13 @@ export function StudentProfileView() {
 
   useEffect(() => {
     if (!p) return;
-
-    const svc = p.serviceDepartment ?? '';
-    const isKnownSvc = STUDENT_SERVICE_DEPARTMENT_OPTIONS.some((opt) => opt.value === svc);
-    if (!svc) {
-      setServiceSelect('');
-      setServiceCustom('');
-    } else if (isKnownSvc) {
-      setServiceSelect(svc);
-      setServiceCustom('');
-    } else {
-      setServiceSelect(OTHER_SENTINEL);
-      setServiceCustom(svc);
-    }
-
-    const dept = p.universityDepartment ?? '';
-    const isKnownDept = STUDENT_UNIVERSITY_DEPARTMENT_OPTIONS.includes(dept);
-    if (!dept) {
-      setDeptSelect('');
-      setDeptCustom('');
-    } else if (isKnownDept) {
-      setDeptSelect(dept);
-      setDeptCustom('');
-    } else {
-      setDeptSelect(OTHER_SENTINEL);
-      setDeptCustom(dept);
-    }
-
-    setStudyYear(p.studyYear ?? '');
-    setDormBlock(p.dormBlock ?? '');
-    setDormRoom(p.dormRoom ?? '');
+    setCampusFields({
+      serviceDepartment: p.serviceDepartment ?? '',
+      universityDepartment: p.universityDepartment ?? '',
+      studyYear: p.studyYear ?? '',
+      dormBlock: p.dormBlock ?? '',
+      dormRoom: p.dormRoom ?? '',
+    });
     setEmergencyContactName(p.emergencyContactName ?? '');
     setEmergencyContactPhone(p.emergencyContactPhone ?? '');
   }, [p]);
@@ -104,16 +80,12 @@ export function StudentProfileView() {
     setSaveMessage(null);
     setSaveError(null);
 
-    const resolvedService =
-      serviceSelect === OTHER_SENTINEL ? serviceCustom.trim() : serviceSelect.trim();
-    const resolvedDept = deptSelect === OTHER_SENTINEL ? deptCustom.trim() : deptSelect.trim();
-
     updateProfileMutation.mutate({
-      serviceDepartment: resolvedService || null,
-      universityDepartment: resolvedDept || null,
-      studyYear: studyYear.trim() || null,
-      dormBlock: dormBlock.trim() || null,
-      dormRoom: dormRoom.trim() || null,
+      serviceDepartment: campusFields.serviceDepartment.trim() || null,
+      universityDepartment: campusFields.universityDepartment.trim() || null,
+      studyYear: campusFields.studyYear.trim() || null,
+      dormBlock: campusFields.dormBlock.trim() || null,
+      dormRoom: campusFields.dormRoom.trim() || null,
       emergencyContactName: emergencyContactName.trim() || null,
       emergencyContactPhone: emergencyContactPhone.trim() || null,
     });
@@ -247,145 +219,11 @@ export function StudentProfileView() {
             ) : null}
 
             <form onSubmit={handleSave} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="student-service-dept"
-                  className="mb-1.5 block text-sm font-medium text-[#242424]"
-                >
-                  {ts('serviceDepartmentLabel')}
-                </label>
-                <select
-                  id="student-service-dept"
-                  value={serviceSelect}
-                  onChange={(e) => {
-                    setServiceSelect(e.target.value);
-                  }}
-                  className="min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                >
-                  <option value="">{ts('selectOption')}</option>
-                  {STUDENT_SERVICE_DEPARTMENT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {isAm ? opt.labelAm : opt.labelEn}
-                    </option>
-                  ))}
-                  <option value={OTHER_SENTINEL}>{ts('otherOption')}</option>
-                </select>
-                {serviceSelect === OTHER_SENTINEL ? (
-                  <input
-                    type="text"
-                    value={serviceCustom}
-                    onChange={(e) => {
-                      setServiceCustom(e.target.value);
-                    }}
-                    placeholder={ts('otherServicePlaceholder')}
-                    maxLength={120}
-                    className="mt-2 min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                  />
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="student-university-dept"
-                  className="mb-1.5 block text-sm font-medium text-[#242424]"
-                >
-                  {ts('universityDepartmentLabel')}
-                </label>
-                <select
-                  id="student-university-dept"
-                  value={deptSelect}
-                  onChange={(e) => {
-                    setDeptSelect(e.target.value);
-                  }}
-                  className="min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                >
-                  <option value="">{ts('selectOption')}</option>
-                  {STUDENT_UNIVERSITY_DEPARTMENT_OPTIONS.map((dept) => (
-                    <option key={dept} value={dept}>
-                      {dept}
-                    </option>
-                  ))}
-                  <option value={OTHER_SENTINEL}>{ts('otherOption')}</option>
-                </select>
-                {deptSelect === OTHER_SENTINEL ? (
-                  <input
-                    type="text"
-                    value={deptCustom}
-                    onChange={(e) => {
-                      setDeptCustom(e.target.value);
-                    }}
-                    placeholder={ts('otherDepartmentPlaceholder')}
-                    maxLength={150}
-                    className="mt-2 min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                  />
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="student-study-year"
-                  className="mb-1.5 block text-sm font-medium text-[#242424]"
-                >
-                  {ts('studyYearLabel')}
-                </label>
-                <select
-                  id="student-study-year"
-                  value={studyYear}
-                  onChange={(e) => {
-                    setStudyYear(e.target.value);
-                  }}
-                  className="min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                >
-                  <option value="">{ts('selectOption')}</option>
-                  {STUDENT_STUDY_YEAR_OPTIONS.map((yr) => (
-                    <option key={yr.value} value={yr.value}>
-                      {isAm ? yr.labelAm : yr.labelEn}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="student-dorm-block"
-                    className="mb-1.5 block text-sm font-medium text-[#242424]"
-                  >
-                    {ts('dormBlockLabel')}
-                  </label>
-                  <input
-                    id="student-dorm-block"
-                    type="text"
-                    value={dormBlock}
-                    onChange={(e) => {
-                      setDormBlock(e.target.value);
-                    }}
-                    placeholder={ts('dormBlockPlaceholder')}
-                    maxLength={40}
-                    className="min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="student-dorm-room"
-                    className="mb-1.5 block text-sm font-medium text-[#242424]"
-                  >
-                    {ts('dormRoomLabel')}
-                  </label>
-                  <input
-                    id="student-dorm-room"
-                    type="text"
-                    value={dormRoom}
-                    onChange={(e) => {
-                      setDormRoom(e.target.value);
-                    }}
-                    placeholder={ts('dormRoomPlaceholder')}
-                    maxLength={40}
-                    className="min-h-11 w-full rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm focus:border-[#702C36] focus:outline-none"
-                  />
-                </div>
-              </div>
+              <StudentCampusFieldsInputs
+                value={campusFields}
+                onChange={setCampusFields}
+                idPrefix="student"
+              />
 
               <div className="grid gap-4 border-t border-[#E5DFD3] pt-4 sm:grid-cols-2">
                 <div>

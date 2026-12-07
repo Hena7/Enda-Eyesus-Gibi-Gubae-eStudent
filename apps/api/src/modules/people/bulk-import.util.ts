@@ -20,6 +20,11 @@ export const STUDENT_IMPORT_TEMPLATE_HEADERS = [
   'academicLevelCode',
   'classGroupCode',
   'academicYearCode',
+  'serviceDepartment',
+  'universityDepartment',
+  'studyYear',
+  'dormBlock',
+  'dormRoom',
 ] as const;
 
 export const importStudentRowSchema = z
@@ -52,6 +57,11 @@ export const importStudentRowSchema = z
     academicLevelCode: z.string().trim().max(30).optional().default(''),
     classGroupCode: z.string().trim().max(40).optional().default(''),
     academicYearCode: z.string().trim().max(30).optional().default(''),
+    serviceDepartment: z.string().trim().max(120).optional().default(''),
+    universityDepartment: z.string().trim().max(150).optional().default(''),
+    studyYear: z.string().trim().max(60).optional().default(''),
+    dormBlock: z.string().trim().max(40).optional().default(''),
+    dormRoom: z.string().trim().max(40).optional().default(''),
   })
   .refine((row) => Boolean(row.phone || row.email), {
     message: 'Either phone or email is required for student account activation',

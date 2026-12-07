@@ -827,6 +827,11 @@ export class PeopleService {
           academicLevelId,
           academicYearId,
           classGroupId,
+          serviceDepartment: row.serviceDepartment || undefined,
+          universityDepartment: row.universityDepartment || undefined,
+          studyYear: row.studyYear || undefined,
+          dormBlock: row.dormBlock || undefined,
+          dormRoom: row.dormRoom || undefined,
         },
       });
     }

@@ -1478,7 +1478,7 @@ describe('Phase 4 Super Admin Academic Management (e2e)', () => {
     expect(tchBody.teacher.teacherCode).toMatch(/^TCH-\d{4}-\d{4}$/);
     expect(tchBody.activationCode).toHaveLength(10);
 
-    // 6. Register Student with auto Student ID & initial history
+    // 6. Register Student with auto Student ID, campus/service fields & initial history
     const stuRes = await request(app.getHttpServer())
       .post('/api/v1/students')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -1490,6 +1490,11 @@ describe('Phase 4 Super Admin Academic Management (e2e)', () => {
         gender: 'FEMALE',
         phone: '+251911000222',
         admissionDate: '2026-09-12',
+        serviceDepartment: 'ትምህርት ክፍል',
+        universityDepartment: 'Animal Science',
+        studyYear: '1ኛ ዓመት',
+        dormBlock: 'A',
+        dormRoom: '101',
         programId: prog.id,
         academicLevelId: lvl1.id,
         classGroupId: group.id,
@@ -1498,7 +1503,25 @@ describe('Phase 4 Super Admin Academic Management (e2e)', () => {
       .expect(201);
     const stuBody = stuRes.body as CreateStudentWithActivationResponse;
     expect(stuBody.student.studentCode).toMatch(/^EEGG-2026-\d{4}$/);
+    expect(stuBody.student.serviceDepartment).toBe('ትምህርት ክፍል');
+    expect(stuBody.student.universityDepartment).toBe('Animal Science');
+    expect(stuBody.student.studyYear).toBe('1ኛ ዓመት');
+    expect(stuBody.student.dormBlock).toBe('A');
+    expect(stuBody.student.dormRoom).toBe('101');
     expect(stuBody.activationCode).toHaveLength(10);
+
+    // Admin updates campus fields and clears dormRoom
+    const patchedStuRes = await request(app.getHttpServer())
+      .patch(`/api/v1/students/${stuBody.student.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ dormBlock: 'B', dormRoom: '' })
+      .expect(200);
+    expect((patchedStuRes.body as CreateStudentWithActivationResponse['student']).dormBlock).toBe(
+      'B',
+    );
+    expect(
+      (patchedStuRes.body as CreateStudentWithActivationResponse['student']).dormRoom,
+    ).toBeNull();
 
     // 7. Promote Student & verify chronological history
     await request(app.getHttpServer())
@@ -1548,8 +1571,8 @@ describe('Phase 4 Super Admin Academic Management (e2e)', () => {
     expect(dryBody.createdCount).toBe(0);
 
     const validCsv = [
-      'firstNameEn,middleNameEn,lastNameEn,firstNameAm,middleNameAm,lastNameAm,gender,phone,email,admissionDate,programCode,academicLevelCode,classGroupCode,academicYearCode',
-      'Dawit,,Kifle,ዳዊት,,ክፍሌ,MALE,+251911000333,,2026-09-12,DIP-THEO,LVL-1,GRP-A,2026',
+      'firstNameEn,middleNameEn,lastNameEn,firstNameAm,middleNameAm,lastNameAm,gender,phone,email,admissionDate,programCode,academicLevelCode,classGroupCode,academicYearCode,serviceDepartment,universityDepartment,studyYear,dormBlock,dormRoom',
+      'Dawit,,Kifle,ዳዊት,,ክፍሌ,MALE,+251911000333,,2026-09-12,DIP-THEO,LVL-1,GRP-A,2026,መዝሙር ክፍል,Computer Science,2ኛ ዓመት,C,204',
     ].join('\n');
 
     const commitRes = await request(app.getHttpServer())
