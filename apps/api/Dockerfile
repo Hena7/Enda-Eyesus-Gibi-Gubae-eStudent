@@ -29,4 +29,4 @@ ENV PORT=4000
 
 EXPOSE 4000
 
-CMD ["node", "apps/api/dist/main.js"]
+CMD ["pnpm", "--filter", "@estudent/api", "start"]

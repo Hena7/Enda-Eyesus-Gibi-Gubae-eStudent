@@ -6,7 +6,7 @@
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
-    "start": "node dist/main.js",
+    "start": "sh -c 'DIRECT_URL=\"${DIRECT_URL:-$DATABASE_URL}\" pnpm prisma:migrate:deploy && node dist/main.js'",
     "lint": "eslint \"{src,test,prisma}/**/*.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest",
