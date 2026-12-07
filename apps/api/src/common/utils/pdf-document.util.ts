@@ -169,7 +169,7 @@ export async function renderTranscriptPdfBuffer(
     fontSize: 13,
     color: '#702C36',
   });
-  writeBilingualLine(doc, 'ኦፊሴላዊ የትምህርት ውጤት መዝገብ', 44, undefined, {
+  writeBilingualLine(doc, 'Official የትምህርት ውጤት መዝገብ', 44, undefined, {
     bold: false,
     fontSize: 10,
     color: '#59564F',

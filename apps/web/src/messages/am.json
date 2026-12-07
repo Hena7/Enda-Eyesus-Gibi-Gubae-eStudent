@@ -2,9 +2,9 @@
   "app": {
     "brandName": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent",
     "institution": "እንዳ ኢየሱስ ግቢ ጉባኤ",
-    "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent — መደበኛ ሥርዓተ ትምህርት",
+    "name": "እንዳ ኢየሱስ ግቢ ጉባኤ eStudent",
     "tagline": "ለመደበኛ የትምህርት አስተዳደር፣ ክትትል፣ ምዘና እና የውጤት አገልግሎት የተዘጋጀ ፖርታል።",
-    "phaseBadge": "መደበኛ ሥርዓተ ትምህርት ኦፊሴላዊ ፖርታል"
+    "phaseBadge": "መደበኛ ሥርዓተ ትምህርት ፖርታል"
   },
   "nav": {
     "switchLanguage": "English",
@@ -166,7 +166,7 @@
     "activateVersion": "ፖሊሲውን አንቃ (Activate)",
     "cloneDraft": "አዲስ ረቂቅ ቅጂ ፍጠር",
     "runSimulation": "ማስመሰያ አስኪድ",
-    "loadIllustrativeTemplate": "የምሳሌ ቅርጽ አስገባ (ኦፊሴላዊ መመሪያ አይደለም)",
+    "loadIllustrativeTemplate": "የምሳሌ ቅርጽ አስገባ (Official መመሪያ አይደለም)",
     "deliveryTitle": "የኮርስ አቅርቦት፣ የመምህር ምደባ እና ምዝገባ",
     "offerings": "የኮርስ ክፍሎች",
     "assignments": "የመምህር ምደባ",
@@ -289,15 +289,15 @@
     "attendanceTitle": "የክትትል ማጠቃለያ እና ክፍለ ጊዜያት",
     "attendanceEmpty": "እስካሁን ለኮርሶችዎ የተመዘገበ የክትትል መዝገብ የለም።",
     "assessmentsTitle": "የተለቀቁ ምዘናዎች እና ነጥቦች",
-    "assessmentsNote": "በመምህርዎ ይፋ የተደረጉ ምዘናዎች ብቻ እዚህ ይታያሉ። የመጨረሻ ኦፊሴላዊ ውጤቶች ከጸደቁ በኋላ በውጤቶች ክፍል ይታያሉ።",
+    "assessmentsNote": "በመምህርዎ ይፋ የተደረጉ ምዘናዎች ብቻ እዚህ ይታያሉ። የመጨረሻ Official ውጤቶች ከጸደቁ በኋላ በውጤቶች ክፍል ይታያሉ።",
     "assessmentsEmpty": "እስካሁን ይፋ የተደረገ ምዘና የለም።",
-    "resultsTitle": "ይፋ የሆኑ ኦፊሴላዊ የኮርስ ውጤቶች",
+    "resultsTitle": "ይፋ የሆኑ Official የኮርስ ውጤቶች",
     "resultsNote": "በዋና አስተዳዳሪ የጸደቁ እና ይፋ የሆኑ ውጤቶች ብቻ ይታያሉ።",
-    "resultsEmpty": "እስካሁን ይፋ የሆነ ኦፊሴላዊ ውጤት የለም።",
+    "resultsEmpty": "እስካሁን ይፋ የሆነ Official ውጤት የለም።",
     "academicHistoryTitle": "የትምህርት ታሪክ እና የደረጃ ሽግግር",
     "historyEmpty": "እስካሁን የተመዘገበ የደረጃ ታሪክ የለም።",
-    "transcriptTitle": "ኦፊሴላዊ የትምህርት ውጤት መዝገብ (Transcript)",
-    "transcriptNote": "በይፋ ከታተሙ ኦፊሴላዊ ውጤቶች ብቻ የተዘጋጀ።",
+    "transcriptTitle": "Official የትምህርት ውጤት መዝገብ (Transcript)",
+    "transcriptNote": "በይፋ ከታተሙ Official ውጤቶች ብቻ የተዘጋጀ።",
     "transcriptEmpty": "ቢያንስ የአንድ ኮርስ ውጤት ሲታተም ትራንስክሪፕትዎ እዚህ ይታያል።",
     "printTranscript": "ትራንስክሪፕት አትም",
     "cumulativeAverage": "ጠቅላላ አማካይ ውጤት",
@@ -319,7 +319,7 @@
     "downloadPdf": "PDF አውርድ"
   },
   "verify": {
-    "title": "ኦፊሴላዊ የምስክር ወረቀት ማረጋገጫ",
+    "title": "Official የምስክር ወረቀት ማረጋገጫ",
     "subtitle": "የእንዳ ኢየሱስ ግቢ ጉባኤ eStudent የምስክር ወረቀት ቁጥር ወይም የማረጋገጫ ኮድ በማስገባት ያረጋግጡ።",
     "inputLabel": "የምስክር ወረቀት ቁጥር ወይም የማረጋገጫ ኮድ",
     "verifyButton": "አረጋግጥ",

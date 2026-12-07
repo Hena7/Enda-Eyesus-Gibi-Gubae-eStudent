@@ -601,12 +601,11 @@ export function StudentsWorkspace() {
             />
             <input
               type="text"
-              required
               value={lastNameEn}
               onChange={(e) => {
                 setLastNameEn(e.target.value);
               }}
-              placeholder="Last Name (English)"
+              placeholder="Last Name (English, opt.)"
               className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
             />
             <input
@@ -640,12 +639,11 @@ export function StudentsWorkspace() {
             />
             <input
               type="text"
-              required
               value={lastNameAm}
               onChange={(e) => {
                 setLastNameAm(e.target.value);
               }}
-              placeholder="የአያት ስም (Amharic)"
+              placeholder="የአያት ስም (Amharic, opt.)"
               className="min-h-11 rounded-lg border border-[#E5DFD3] bg-white px-3 text-sm"
             />
             <input

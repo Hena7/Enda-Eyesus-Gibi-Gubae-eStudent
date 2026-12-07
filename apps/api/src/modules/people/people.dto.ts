@@ -77,11 +77,11 @@ export class CreateStudentDto {
   @MaxLength(80)
   middleNameEn?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(80)
-  lastNameEn!: string;
+  lastNameEn?: string;
 
   @ApiProperty()
   @IsString()
@@ -95,11 +95,11 @@ export class CreateStudentDto {
   @MaxLength(80)
   middleNameAm?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(80)
-  lastNameAm!: string;
+  lastNameAm?: string;
 
   @ApiProperty({ enum: Gender })
   @IsEnum(Gender)
@@ -301,11 +301,11 @@ export class CreateTeacherDto {
   @MaxLength(80)
   middleNameEn?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(80)
-  lastNameEn!: string;
+  lastNameEn?: string;
 
   @ApiProperty()
   @IsString()
@@ -319,11 +319,11 @@ export class CreateTeacherDto {
   @MaxLength(80)
   middleNameAm?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(80)
-  lastNameAm!: string;
+  lastNameAm?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

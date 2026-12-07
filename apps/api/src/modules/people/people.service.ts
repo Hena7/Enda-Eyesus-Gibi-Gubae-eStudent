@@ -70,10 +70,10 @@ export interface CreateStudentInput {
   studentCode?: string;
   firstNameEn: string;
   middleNameEn?: string;
-  lastNameEn: string;
+  lastNameEn?: string;
   firstNameAm: string;
   middleNameAm?: string;
-  lastNameAm: string;
+  lastNameAm?: string;
   gender: 'MALE' | 'FEMALE';
   dateOfBirth?: string;
   phone?: string;
@@ -226,10 +226,10 @@ export class PeopleService {
         studentCode,
         firstNameEn: dto.firstNameEn.trim(),
         middleNameEn: dto.middleNameEn?.trim() || null,
-        lastNameEn: dto.lastNameEn.trim(),
+        lastNameEn: dto.lastNameEn?.trim() ?? '',
         firstNameAm: dto.firstNameAm.trim(),
         middleNameAm: dto.middleNameAm?.trim() || null,
-        lastNameAm: dto.lastNameAm.trim(),
+        lastNameAm: dto.lastNameAm?.trim() ?? '',
         gender: dto.gender,
         dateOfBirth: dto.dateOfBirth ? new Date(dto.dateOfBirth) : null,
         phone: normalizedPhone,
@@ -980,10 +980,10 @@ export class PeopleService {
             titleAm: dto.titleAm?.trim() || null,
             firstNameEn: dto.firstNameEn.trim(),
             middleNameEn: dto.middleNameEn?.trim() || null,
-            lastNameEn: dto.lastNameEn.trim(),
+            lastNameEn: dto.lastNameEn?.trim() ?? '',
             firstNameAm: dto.firstNameAm.trim(),
             middleNameAm: dto.middleNameAm?.trim() || null,
-            lastNameAm: dto.lastNameAm.trim(),
+            lastNameAm: dto.lastNameAm?.trim() ?? '',
             departmentId: dto.departmentId ?? null,
             specialization: dto.specialization?.trim() || null,
             phone: normalizedPhone,

@@ -1084,7 +1084,7 @@ export class ResultsService {
             titleEn: `Official Result Published: ${submission.courseOffering.course.code}`,
             titleAm: `የኮርስ ውጤት ይፋ ሆኗል: ${submission.courseOffering.course.titleAm}`,
             messageEn: `Your final result for ${submission.courseOffering.course.titleEn} (${submission.courseOffering.course.code}) has been published: ${item.letterGrade} (${item.finalNumericScore.toString()}%).`,
-            messageAm: `የ${submission.courseOffering.course.titleAm} (${submission.courseOffering.course.code}) ኦፊሴላዊ የመጨረሻ ውጤትዎ ${item.letterGrade} (${item.finalNumericScore.toString()}%) ይፋ ሆኗል።`,
+            messageAm: `የ${submission.courseOffering.course.titleAm} (${submission.courseOffering.course.code}) Official የመጨረሻ ውጤትዎ ${item.letterGrade} (${item.finalNumericScore.toString()}%) ይፋ ሆኗል።`,
             referenceType: 'CourseResult',
             referenceId: existingResult.id,
           },

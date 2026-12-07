@@ -39,7 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#702C36] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#5B222B]"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span>{t('nav.signIn')}</span>
+              {/* <span>{t('nav.signIn')}</span> */}
             </Link>
           </div>
         </div>

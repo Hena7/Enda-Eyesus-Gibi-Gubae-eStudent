@@ -99,13 +99,13 @@ describe('StudentsWorkspace Admin Register Student form', () => {
     fireEvent.change(screen.getByPlaceholderText('First Name (English)'), {
       target: { value: 'Hanna' },
     });
-    fireEvent.change(screen.getByPlaceholderText('Last Name (English)'), {
+    fireEvent.change(screen.getByPlaceholderText('Last Name (English, opt.)'), {
       target: { value: 'Girma' },
     });
     fireEvent.change(screen.getByPlaceholderText('ስም (Amharic)'), {
       target: { value: 'ሐና' },
     });
-    fireEvent.change(screen.getByPlaceholderText('የአያት ስም (Amharic)'), {
+    fireEvent.change(screen.getByPlaceholderText('የአያት ስም (Amharic, opt.)'), {
       target: { value: 'ግርማ' },
     });
     fireEvent.change(screen.getByPlaceholderText('Phone (+251...)'), {

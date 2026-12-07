@@ -31,10 +31,10 @@ export const importStudentRowSchema = z
   .object({
     firstNameEn: z.string().trim().min(1, 'firstNameEn is required').max(80),
     middleNameEn: z.string().trim().max(80).optional().default(''),
-    lastNameEn: z.string().trim().min(1, 'lastNameEn is required').max(80),
+    lastNameEn: z.string().trim().max(80).optional().default(''),
     firstNameAm: z.string().trim().min(1, 'firstNameAm is required').max(80),
     middleNameAm: z.string().trim().max(80).optional().default(''),
-    lastNameAm: z.string().trim().min(1, 'lastNameAm is required').max(80),
+    lastNameAm: z.string().trim().max(80).optional().default(''),
     gender: z
       .string()
       .trim()
