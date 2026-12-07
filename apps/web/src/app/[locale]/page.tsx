@@ -1,4 +1,4 @@
-import { BookOpen, GraduationCap, KeyRound, LogIn, ShieldCheck } from 'lucide-react';
+import { GraduationCap, KeyRound, LogIn, ShieldCheck } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 
@@ -84,33 +84,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <BrandLogo size="xl" className="hidden h-28 w-28 sm:block" />
         </section>
 
-        <section aria-labelledby="portals-heading" className="space-y-4">
-          <div>
-            <h3 id="portals-heading" className="text-xl font-semibold text-[#242424]">
-              {t('portals.heading')}
-            </h3>
-            <p className="text-sm text-[#59564F]">{t('portals.subtitle')}</p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Card className="space-y-3 border-t-4 border-t-[#702C36]">
-              <ShieldCheck className="h-6 w-6 text-[#702C36]" aria-hidden="true" />
-              <h4 className="text-lg font-semibold">{t('portals.adminTitle')}</h4>
-              <p className="text-sm text-[#59564F]">{t('portals.adminDesc')}</p>
-            </Card>
-
-            <Card className="space-y-3 border-t-4 border-t-[#B08D48]">
-              <BookOpen className="h-6 w-6 text-[#702C36]" aria-hidden="true" />
-              <h4 className="text-lg font-semibold">{t('portals.teacherTitle')}</h4>
-              <p className="text-sm text-[#59564F]">{t('portals.teacherDesc')}</p>
-            </Card>
-
-            <Card className="space-y-3 border-t-4 border-t-[#702C36]">
-              <GraduationCap className="h-6 w-6 text-[#702C36]" aria-hidden="true" />
-              <h4 className="text-lg font-semibold">{t('portals.studentTitle')}</h4>
+        <section aria-labelledby="portals-heading">
+          <Card className="flex flex-col gap-4 border-t-4 border-t-[#702C36] sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="h-6 w-6 text-[#702C36]" aria-hidden="true" />
+                <h3 id="portals-heading" className="text-lg font-semibold text-[#242424]">
+                  {t('portals.studentTitle')}
+                </h3>
+              </div>
               <p className="text-sm text-[#59564F]">{t('portals.studentDesc')}</p>
-            </Card>
-          </div>
+            </div>
+            <Link
+              href={`/${locale}/login/`}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#702C36] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5B222B]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>{t('nav.signIn')}</span>
+            </Link>
+          </Card>
         </section>
       </main>
     </div>
